@@ -6,7 +6,11 @@ const MAIL = 'contact@unitdice.com';
 
 const TEXT = {
   ko: {
-    welcome: ['안녕하세요! Unitdice입니다.', '서비스 소개나 협업 문의를 도와드릴게요.'],
+    welcome: [
+      '안녕하세요! Unitdice입니다.',
+      '서비스 소개나 협업 문의를 도와드릴게요.',
+      'AI가 답변 초안을 쓰고 담당자가 확인한 뒤 이메일로 답장드려요. 보내 주신 내용은 문의 응대에만 쓰이며, 주민등록번호나 카드번호 같은 민감한 정보는 적지 말아 주세요. [개인정보처리방침](/privacy/)',
+    ],
     title: 'Unitdice 문의',
     subtitle: '궁금한 점을 남겨 주세요.',
     getStarted: '대화 시작',
@@ -17,7 +21,11 @@ const TEXT = {
     offline: `연결이 원활하지 않아요. 잠시 후 다시 시도하시거나 ${MAIL}으로 문의해 주세요.`,
   },
   en: {
-    welcome: ['Hi! This is Unitdice.', 'Ask us about our products or collaborations.'],
+    welcome: [
+      'Hi! This is Unitdice.',
+      'Ask us about our products or collaborations.',
+      'AI drafts a reply and a team member checks it before we email you. We only use what you send to answer your inquiry, so please do not share sensitive details like ID or card numbers. [Privacy Policy](/privacy/#en)',
+    ],
     title: 'Chat with Unitdice',
     subtitle: 'Leave us a question.',
     getStarted: 'Start chat',
