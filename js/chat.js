@@ -108,10 +108,59 @@ document.addEventListener('pointerdown', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
+// Opening the chat puts the cursor in the input right away, so the phone keyboard comes up with the window.
+// Phones only raise the keyboard for a focus made during the tap, so focus right after the library's own click
+// handler has shown the window (its update runs as soon as that handler returns), not on a timer.
+const focusInput = () => { const el = root()?.querySelector('.chat-input textarea'); if (el && isOpen()) el.focus(); };
+let wasOpen = false;
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('#n8n-chat .chat-window-toggle')) wasOpen = isOpen();
+}, true);
+document.addEventListener('click', (e) => {
+  if (!e.target.closest?.('#n8n-chat .chat-window-toggle') || wasOpen) return;
+  focusInput();
+  queueMicrotask(() => {
+    if (root()?.contains(document.activeElement)) return;
+    focusInput();
+    if (!root()?.contains(document.activeElement)) requestAnimationFrame(focusInput);
+  });
+});
+
+// While the phone keyboard is up, hide the round button (it sits right under the send button and closed the chat
+// by mistake), so the window drops into its place. It comes back when the keyboard goes down.
+// The keyboard counts as up when the chat input has focus and the visible height is well below its tallest.
+// (The viewport meta asks Chrome to shrink the page for the keyboard, as the installed app does, so the window
+// stays on the keyboard.)
+const vv = window.visualViewport;
+let tallest = 0;
+function syncKeyboard() {
+  if (!vv) return;
+  const h = vv.height * vv.scale;
+  tallest = Math.max(tallest, h);
+  const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
+  document.documentElement.classList.toggle('ud-chat-keyboard', typing && tallest - h > 150);
+}
+if (vv) {
+  vv.addEventListener('resize', syncKeyboard);
+  document.addEventListener('focusin', () => requestAnimationFrame(syncKeyboard));
+  document.addEventListener('focusout', () => requestAnimationFrame(syncKeyboard));
+  // Turning the phone changes the tallest height, so measure again.
+  addEventListener('orientationchange', () => setTimeout(() => { tallest = 0; syncKeyboard(); }, 400));
+  // Closing the chat (X, tapping outside) brings the button back.
+  const watch = () => {
+    const r = root();
+    if (r) new MutationObserver(syncKeyboard).observe(r, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    return !!r;
+  };
+  if (!watch()) addEventListener('load', watch, { once: true });
+  syncKeyboard();
+}
+
 // Page links/buttons marked data-open-chat open the chat (their href="#contact" is the fallback if this script never loads).
+// Clicking the toggle here goes through the handlers above, which put the cursor in the input.
 const open = () => {
   if (!isOpen()) root()?.querySelector('.chat-window-toggle')?.click();
-  setTimeout(() => root()?.querySelector('.chat-input textarea')?.focus(), 350);
+  else focusInput();
 };
 document.addEventListener('click', (e) => {
   const trigger = e.target.closest('[data-open-chat]');
