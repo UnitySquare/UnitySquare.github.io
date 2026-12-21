@@ -118,14 +118,39 @@ function syncKeyboard() {
     up = typing && tallest[innerWidth] - h > 150;
   }
   html.classList.toggle('ud-chat-keyboard', up);
-  if (up && vv && Math.abs(vv.scale - 1) < 0.01) {
-    const covered = Math.max(0, innerHeight - (vv.offsetTop + vv.height));   // page height hidden under the keyboard
-    html.style.setProperty('--ud-kb-bottom', Math.round(covered + 8) + 'px');
-    html.style.setProperty('--ud-kb-height', Math.round(Math.min(560, vv.height - 16)) + 'px');
+  // Place the window from the top of the visible area: browsers disagree on window.innerHeight while the keyboard
+  // is up (Android Chrome reports the visible height), but the visible area's own top and height are reliable.
+  const place = up && vv && Math.abs(vv.scale - 1) < 0.01;
+  html.classList.toggle('ud-chat-kb-placed', !!place);
+  if (place) {
+    const h = Math.round(Math.min(560, vv.height - 16));
+    html.style.setProperty('--ud-kb-height', h + 'px');
+    html.style.setProperty('--ud-kb-top', Math.round(vv.offsetTop + vv.height - 8 - h) + 'px');
   } else {
-    html.style.removeProperty('--ud-kb-bottom');
     html.style.removeProperty('--ud-kb-height');
+    html.style.removeProperty('--ud-kb-top');
   }
+  showDebug();
+}
+// Open the site with ?kbdebug to see the keyboard numbers on screen (for checking on a real phone).
+let debugBox;
+function showDebug() {
+  if (!/[?&]kbdebug\b/.test(location.search)) return;
+  if (!debugBox) {
+    debugBox = document.createElement('pre');
+    debugBox.style.cssText = 'position:fixed;left:4px;top:4px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);border-radius:6px;pointer-events:none;';
+    document.body.appendChild(debugBox);
+  }
+  const w = root()?.querySelector('.chat-window')?.getBoundingClientRect();
+  const tg = root()?.querySelector('.chat-window-toggle');
+  debugBox.textContent = [
+    `inner ${innerWidth}x${innerHeight}  doc ${html.clientHeight}`,
+    vv ? `vv h ${Math.round(vv.height)} top ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(2)}` : 'vv none',
+    `tallest ${Math.round(tallest[innerWidth] || 0)}  focus ${document.activeElement?.tagName}`,
+    `kb ${html.classList.contains('ud-chat-keyboard')}  placed ${html.classList.contains('ud-chat-kb-placed')}`,
+    w ? `win ${Math.round(w.top)}-${Math.round(w.bottom)}` : 'win -',
+    `toggle ${tg ? getComputedStyle(tg).display : '-'}`
+  ].join('\n');
 }
 const syncSoon = () => requestAnimationFrame(syncKeyboard);
 document.addEventListener('focusin', syncSoon);

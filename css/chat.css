@@ -116,5 +116,6 @@ html:root {
    and set the window right on top of the keyboard, sized to the visible area (values come from js/chat.js).
    The toggle comes back when the keyboard goes down; the X in the header still closes the chat. */
 .ud-chat-keyboard #n8n-chat .chat-window-toggle { display: none; }
-.ud-chat-keyboard #n8n-chat .chat-window-wrapper { bottom: var(--ud-kb-bottom, 8px); }
+.ud-chat-keyboard #n8n-chat .chat-window-wrapper { bottom: 8px; }
+.ud-chat-kb-placed #n8n-chat .chat-window-wrapper { top: var(--ud-kb-top); bottom: auto; }
 .ud-chat-keyboard #n8n-chat .chat-window { height: var(--ud-kb-height, var(--chat--window--height)); max-height: none; margin-bottom: 0; }
