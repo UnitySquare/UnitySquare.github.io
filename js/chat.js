@@ -101,9 +101,10 @@ function addCloseButton() {
   btn.addEventListener('click', close);
   heading.appendChild(btn);
 }
-// While the on-screen keyboard is up for the chat input, mark the page so the floating toggle hides (it sat right
-// under the send button) and the window drops into its place. The keyboard shows as the visible viewport getting
-// much shorter than the tallest it has been at this width (pinch zoom is factored out by the scale).
+// Track whether the on-screen keyboard is up for the chat input (the layout itself is left to the browser: moving
+// or hiding things while the keyboard opens made phones flicker or push the window under the keyboard).
+// The keyboard shows as the visible viewport getting much shorter than the tallest it has been at this width
+// (pinch zoom is factored out by the scale).
 const vv = window.visualViewport;
 const tallest = {};
 const html = document.documentElement;
@@ -116,15 +117,22 @@ function syncKeyboard() {
     up = typing && tallest[innerWidth] - h > 150;
   }
   html.classList.toggle('ud-chat-keyboard', up);
-  // The window keeps its usual spot (the browser already lifts it above the keyboard); only its height is capped so
-  // the header stays on screen. Some phones report the visible height a little short, which just makes it shorter.
-  if (up && vv && Math.abs(vv.scale - 1) < 0.01) {
-    html.style.setProperty('--ud-kb-height', Math.round(Math.min(560, vv.height - 32)) + 'px');
-  } else {
-    html.style.removeProperty('--ud-kb-height');
-  }
   showDebug();
 }
+// The round toggle sits right under the send button, so it gets tapped by mistake while typing. While the keyboard
+// is up, a tap on it only lowers the keyboard (the chat and the typed text stay); with the keyboard down it closes
+// the chat as usual. The state is read at touch-down, since the tap itself may already take focus off the input.
+let toggleTypedDown = false;
+document.addEventListener('pointerdown', (e) => {
+  toggleTypedDown = !!e.target.closest?.('#n8n-chat .chat-window-toggle') && isOpen() && html.classList.contains('ud-chat-keyboard');
+}, true);
+document.addEventListener('click', (e) => {
+  if (!toggleTypedDown || !e.target.closest?.('#n8n-chat .chat-window-toggle')) return;
+  toggleTypedDown = false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (root()?.contains(document.activeElement)) document.activeElement.blur();
+}, true);
 // Open the site with ?kbdebug to see the keyboard numbers on screen (for checking on a real phone).
 let debugBox;
 function showDebug() {
@@ -140,7 +148,7 @@ function showDebug() {
     `inner ${innerWidth}x${innerHeight}  doc ${html.clientHeight}`,
     vv ? `vv h ${Math.round(vv.height)} top ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(2)}` : 'vv none',
     `tallest ${Math.round(tallest[innerWidth] || 0)}  focus ${document.activeElement?.tagName}`,
-    `kb ${html.classList.contains('ud-chat-keyboard')}  cap ${html.style.getPropertyValue('--ud-kb-height') || '-'}`,
+    `kb ${html.classList.contains('ud-chat-keyboard')}`,
     w ? `win ${Math.round(w.top)}-${Math.round(w.bottom)}` : 'win -',
     `toggle ${tg ? getComputedStyle(tg).display : '-'}`
   ].join('\n');

@@ -112,8 +112,3 @@ html:root {
 @media (max-width: 600px) {
   #n8n-chat .chat-input textarea { font-size: 16px; }
 }
-/* While the on-screen keyboard is up, hide the round toggle (it sat right under the send button and closed the chat by mistake)
-   and let the window drop into its place, capped to the visible height (value from js/chat.js).
-   The toggle comes back when the keyboard goes down; the X in the header still closes the chat. */
-.ud-chat-keyboard #n8n-chat .chat-window-toggle { display: none; }
-.ud-chat-keyboard #n8n-chat .chat-window { height: var(--ud-kb-height, var(--chat--window--height)); max-height: none; margin-bottom: 0; }
