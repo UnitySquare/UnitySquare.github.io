@@ -1,7 +1,7 @@
 // Service worker: makes the site installable and keeps the main pages readable offline.
-// Same-origin requests go to the network first so every deploy shows up right away,
-// and fall back to the cached copy when offline. The Unity game and videos are left alone.
-const VERSION = 'v2';
+// Same-origin requests go to the network first (skipping the browser's 10-minute cache) so every deploy shows up
+// right away, and fall back to the cached copy when offline. The Unity game and videos are left alone.
+const VERSION = 'v3';
 const CACHE = `unitdice-${VERSION}`;
 const FONT_CACHE = 'unitdice-fonts';
 
@@ -53,10 +53,19 @@ self.addEventListener('fetch', event => {
   event.respondWith(networkFirst(req));
 });
 
+// GitHub Pages lets browsers reuse files for 10 minutes, so after a deploy a phone could keep the old CSS/JS.
+// Always ask the server whether a file changed (an unchanged file costs only a short "not modified" reply).
+function fetchFresh(req) {
+  if (req.mode !== 'navigate') return fetch(new Request(req, { cache: 'no-cache' }));
+  // A page request can't be copied with new options, so fetch its URL; hand any redirect (e.g. /ko → /ko/) back to the browser.
+  return fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    .then(res => (res.redirected ? Response.redirect(res.url, 302) : res));
+}
+
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await fetch(req);
+    const res = await fetchFresh(req);
     if (res.ok && res.type === 'basic') cache.put(req, res.clone());
     return res;
   } catch (err) {
