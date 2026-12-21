@@ -116,3 +116,5 @@ html:root {
    drop into its place. Set by js/chat.js; the button comes back when the keyboard goes down. */
 .ud-chat-keyboard #n8n-chat .chat-window-toggle { display: none; }
 .ud-chat-keyboard #n8n-chat .chat-window { margin-bottom: 0; }
+/* The window height leaves 120px for the button and margins; with the button hidden, use that space too. */
+html.ud-chat-keyboard:root { --chat--window--height: min(560px, calc(100dvh - 32px)); }
