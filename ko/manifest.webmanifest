@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "유닛다이스 Unitdice",
+  "short_name": "유닛다이스",
+  "description": "생각을 소장가치로. 서비스 기획, AI 에이전트, UI/UX, 시각·편집 디자인, 게임까지 광주의 개발자·디자이너가 만듭니다.",
+  "lang": "ko",
+  "start_url": "/ko/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05060F",
+  "theme_color": "#05060F",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -19,3 +19,8 @@ initLightbox();
 initNav();
 initMail();
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// Installable app + offline copy of the main pages
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
