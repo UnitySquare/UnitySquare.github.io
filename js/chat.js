@@ -131,10 +131,9 @@ document.addEventListener('click', (e) => {
 // The keyboard counts as up when the chat input has focus and the screen is well below its tallest.
 // (The viewport meta asks Chrome to shrink the page for the keyboard, as the installed app does, so the window
 // stays on the keyboard.) Where the page itself shrinks (Android), its height (innerHeight) is the measure;
-// where only the visible area shrinks (iPhone), the visual viewport is. While the button is hidden the height
-// is also checked every 250ms, so it comes back even if a resize event is missed or comes early.
+// where only the visible area shrinks (iPhone), the visual viewport is. Both resize events are listened to.
 const vv = window.visualViewport;
-let tallPage = 0, tallVisible = 0, pageShrinks = false, poll = 0;
+let tallPage = 0, tallVisible = 0, pageShrinks = false;
 function syncKeyboard() {
   if (!vv) return;
   const page = innerHeight, visible = vv.height * vv.scale;
@@ -143,10 +142,7 @@ function syncKeyboard() {
   const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
   if (typing && tallPage - page > 150) pageShrinks = true;
   const keyboard = pageShrinks ? tallPage - page > 150 : tallVisible - visible > 150;
-  const hide = typing && keyboard;
-  document.documentElement.classList.toggle('ud-chat-keyboard', hide);
-  if (hide && !poll) poll = setInterval(syncKeyboard, 250);
-  if (!hide && poll) { clearInterval(poll); poll = 0; }
+  document.documentElement.classList.toggle('ud-chat-keyboard', typing && keyboard);
   showDebug?.();
 }
 // ?kbdebug shows the numbers on screen, for checking on a phone.
