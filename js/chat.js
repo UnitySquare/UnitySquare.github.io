@@ -128,24 +128,42 @@ document.addEventListener('click', (e) => {
 
 // While the phone keyboard is up, hide the round button (it sits right under the send button and closed the chat
 // by mistake), so the window drops into its place. It comes back when the keyboard goes down.
-// The keyboard counts as up when the chat input has focus and the visible height is well below its tallest.
+// The keyboard counts as up when the chat input has focus and the screen is well below its tallest.
 // (The viewport meta asks Chrome to shrink the page for the keyboard, as the installed app does, so the window
-// stays on the keyboard.)
+// stays on the keyboard.) Where the page itself shrinks (Android), its height (innerHeight) is the measure;
+// where only the visible area shrinks (iPhone), the visual viewport is. While the button is hidden the height
+// is also checked every 250ms, so it comes back even if a resize event is missed or comes early.
 const vv = window.visualViewport;
-let tallest = 0;
+let tallPage = 0, tallVisible = 0, pageShrinks = false, poll = 0;
 function syncKeyboard() {
   if (!vv) return;
-  const h = vv.height * vv.scale;
-  tallest = Math.max(tallest, h);
+  const page = innerHeight, visible = vv.height * vv.scale;
+  tallPage = Math.max(tallPage, page);
+  tallVisible = Math.max(tallVisible, visible);
   const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
-  document.documentElement.classList.toggle('ud-chat-keyboard', typing && tallest - h > 150);
+  if (typing && tallPage - page > 150) pageShrinks = true;
+  const keyboard = pageShrinks ? tallPage - page > 150 : tallVisible - visible > 150;
+  const hide = typing && keyboard;
+  document.documentElement.classList.toggle('ud-chat-keyboard', hide);
+  if (hide && !poll) poll = setInterval(syncKeyboard, 250);
+  if (!hide && poll) { clearInterval(poll); poll = 0; }
+  showDebug?.();
 }
+// ?kbdebug shows the numbers on screen, for checking on a phone.
+const showDebug = new URLSearchParams(location.search).has('kbdebug') && vv ? (() => {
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;top:4px;left:4px;z-index:9999;margin:0;padding:4px 6px;font:11px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);pointer-events:none';
+  document.body.appendChild(box);
+  return () => { box.textContent = `page ${innerHeight}/${tallPage} visible ${Math.round(vv.height * vv.scale)}/${Math.round(tallVisible)}\npageShrinks ${pageShrinks} hidden ${document.documentElement.classList.contains('ud-chat-keyboard')}\nfocus ${document.activeElement?.tagName}`; };
+})() : null;
+if (showDebug) setInterval(showDebug, 250);
 if (vv) {
   vv.addEventListener('resize', syncKeyboard);
+  addEventListener('resize', syncKeyboard);
   document.addEventListener('focusin', () => requestAnimationFrame(syncKeyboard));
   document.addEventListener('focusout', () => requestAnimationFrame(syncKeyboard));
   // Turning the phone changes the tallest height, so measure again.
-  addEventListener('orientationchange', () => setTimeout(() => { tallest = 0; syncKeyboard(); }, 400));
+  addEventListener('orientationchange', () => setTimeout(() => { tallPage = tallVisible = 0; syncKeyboard(); }, 400));
   // Closing the chat (X, tapping outside) brings the button back.
   const watch = () => {
     const r = root();
