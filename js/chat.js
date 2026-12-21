@@ -143,16 +143,7 @@ function syncKeyboard() {
   if (typing && tallPage - page > 150) pageShrinks = true;
   const keyboard = pageShrinks ? tallPage - page > 150 : tallVisible - visible > 150;
   document.documentElement.classList.toggle('ud-chat-keyboard', typing && keyboard);
-  showDebug?.();
 }
-// ?kbdebug shows the numbers on screen, for checking on a phone.
-const showDebug = new URLSearchParams(location.search).has('kbdebug') && vv ? (() => {
-  const box = document.createElement('pre');
-  box.style.cssText = 'position:fixed;top:4px;left:4px;z-index:9999;margin:0;padding:4px 6px;font:11px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);pointer-events:none';
-  document.body.appendChild(box);
-  return () => { box.textContent = `page ${innerHeight}/${tallPage} visible ${Math.round(vv.height * vv.scale)}/${Math.round(tallVisible)}\npageShrinks ${pageShrinks} hidden ${document.documentElement.classList.contains('ud-chat-keyboard')}\nfocus ${document.activeElement?.tagName}`; };
-})() : null;
-if (showDebug) setInterval(showDebug, 250);
 if (vv) {
   vv.addEventListener('resize', syncKeyboard);
   addEventListener('resize', syncKeyboard);
