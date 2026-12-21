@@ -111,7 +111,7 @@ html:root {
 /* Phones: 16px input stops iOS from zooming in on focus */
 @media (max-width: 600px) {
   #n8n-chat .chat-input textarea { font-size: 16px; }
-  /* While the chat is open, hide the round toggle: it sat right under the send button and closed the chat by mistake.
-     The X in the header, tapping outside and Esc still close it. */
-  .ud-chat-open #n8n-chat .chat-window-toggle { display: none; }
 }
+/* While the on-screen keyboard is up, hide the round toggle: it sits right under the send button and closed the chat by mistake.
+   It comes back when the keyboard goes down; the X in the header still closes the chat. */
+.ud-chat-keyboard #n8n-chat .chat-window-toggle { display: none; }

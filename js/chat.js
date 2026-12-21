@@ -82,7 +82,12 @@ const isOpen = () => {
   // While the close animation runs the window is still displayed; treat it as closed so a second tap doesn't reopen it.
   return !!win && getComputedStyle(win).display !== 'none' && !win.classList.contains('chat-window-transition-leave-active');
 };
-const close = () => { if (isOpen()) root()?.querySelector('.chat-window-toggle')?.click(); };
+const close = () => {
+  if (!isOpen()) return;
+  // Drop focus from the chat input so the phone keyboard goes down with the window.
+  if (root()?.contains(document.activeElement)) document.activeElement.blur();
+  root()?.querySelector('.chat-window-toggle')?.click();
+};
 
 function addCloseButton() {
   const heading = root()?.querySelector('.chat-heading');
@@ -96,15 +101,34 @@ function addCloseButton() {
   btn.addEventListener('click', close);
   heading.appendChild(btn);
 }
-// Mark the page while the chat is open, so phones can hide the floating toggle that sits right under the send button.
-const syncOpen = () => document.documentElement.classList.toggle('ud-chat-open', isOpen());
+// Mark the page while the on-screen keyboard is up for the chat input: the floating toggle then sits right under
+// the send button and gets tapped by mistake. The keyboard shows as the visible viewport getting much shorter than
+// the tallest it has been at this width (pinch zoom is factored out by the scale).
+const vv = window.visualViewport;
+const tallest = {};
+function syncKeyboard() {
+  const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
+  let up = typing;
+  if (vv) {
+    const h = vv.height * vv.scale;
+    tallest[innerWidth] = Math.max(tallest[innerWidth] || 0, h);
+    up = typing && tallest[innerWidth] - h > 150;
+  }
+  document.documentElement.classList.toggle('ud-chat-keyboard', up);
+}
+const syncSoon = () => requestAnimationFrame(syncKeyboard);
+document.addEventListener('focusin', syncSoon);
+document.addEventListener('focusout', syncSoon);
+vv?.addEventListener('resize', syncKeyboard);
+window.addEventListener('resize', syncKeyboard);
+syncKeyboard();
+// Re-check when the window opens or closes (closing doesn't always move focus out of the input).
 let watching = false;
 function watchWindow() {
   const r = root();
   if (!r || watching) return;
   watching = true;
-  new MutationObserver(syncOpen).observe(r, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
-  syncOpen();
+  new MutationObserver(syncKeyboard).observe(r, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
 }
 
 // The header is rendered by the library (and may re-render), so keep the X in place.
