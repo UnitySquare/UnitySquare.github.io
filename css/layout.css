@@ -18,6 +18,10 @@ header.bar.scrolled { background: rgba(5,6,15,0.7); -webkit-backdrop-filter: blu
 .lang a { font: 600 0.82rem/1 var(--body); color: var(--muted); text-decoration: none; padding: 0.45rem 0.75rem; border-radius: 999px; }
 .lang a:hover { color: var(--ink); }
 .lang a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+.install { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: -0.6rem; font: 600 0.82rem/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 999px; padding: 0.4rem 0.8rem 0.4rem 0.65rem; cursor: pointer; transition: border-color .2s, background .2s; }
+.install[hidden] { display: none; }
+.install:hover { border-color: var(--accent); background: rgba(240,56,75,.08); }
+.install svg { width: 0.95rem; height: 0.95rem; color: var(--accent); }
 
 /* Hero */
 .hero { position: relative; min-height: min(100svh, 56rem); display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; margin-top: -6rem; padding-top: 6rem; overflow: hidden; }

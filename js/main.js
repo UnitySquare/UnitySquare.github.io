@@ -8,6 +8,7 @@ import { initVideoPreview } from './video-preview.js';
 import { initLightbox } from './lightbox.js';
 import { initNav } from './nav.js';
 import { initMail } from './mail.js';
+import { initInstall } from './install.js';
 
 const hero = initHeroCanvas();
 initHeadline();               // listens for language changes
@@ -18,6 +19,7 @@ initVideoPreview();
 initLightbox();
 initNav();
 initMail();
+initInstall();
 document.getElementById('year').textContent = new Date().getFullYear();
 
 // Installable app + offline copy of the main pages

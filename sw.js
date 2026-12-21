@@ -1,7 +1,7 @@
 // Service worker: makes the site installable and keeps the main pages readable offline.
 // Same-origin requests go to the network first so every deploy shows up right away,
 // and fall back to the cached copy when offline. The Unity game and videos are left alone.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `unitdice-${VERSION}`;
 const FONT_CACHE = 'unitdice-fonts';
 
@@ -10,7 +10,7 @@ const SHELL = [
   '/css/base.css', '/css/layout.css', '/css/hero-styles.css', '/css/components.css',
   '/css/responsive.css', '/css/motion.css', '/css/chat.css',
   '/js/main.js', '/js/chat.js', '/js/hero-canvas.js', '/js/headline.js', '/js/dice.js', '/js/i18n.js',
-  '/js/effects.js', '/js/video-preview.js', '/js/lightbox.js', '/js/nav.js', '/js/mail.js', '/js/env.js',
+  '/js/effects.js', '/js/video-preview.js', '/js/lightbox.js', '/js/nav.js', '/js/mail.js', '/js/install.js', '/js/env.js',
   '/js/scenes/util.js', '/js/scenes/flow.js', '/js/scenes/horizon.js', '/js/scenes/neural.js',
   '/js/scenes/orbit.js', '/js/scenes/terminal.js', '/js/scenes/waves.js',
   '/images/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/logo.png'
