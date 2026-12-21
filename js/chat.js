@@ -100,69 +100,6 @@ function addCloseButton() {
 new MutationObserver(addCloseButton).observe(document.body, { childList: true, subtree: true });
 addCloseButton();
 
-// In the phone browser (not the installed app), the round button sits right above the keyboard, under the send
-// button, and gets tapped by mistake. Hide only the button while typing, so the window drops into its place.
-// Order matters: the browser lifts the chat above the keyboard as the keyboard opens, using the layout of that
-// moment, and does not lower it again later. So the button is hidden the moment the input is touched, before the
-// keyboard opens; it comes back when the keyboard goes down, the input loses focus, or the chat closes.
-const vv = window.visualViewport;
-const html = document.documentElement;
-const phoneBrowser = !!vv && matchMedia('(display-mode: browser)').matches && matchMedia('(hover: none) and (pointer: coarse)').matches;
-if (phoneBrowser) {
-  const inInput = (el) => !!el?.closest?.('#n8n-chat .chat-input');
-  const hidden = () => html.classList.contains('ud-chat-keyboard');
-  const height = () => vv.height * vv.scale;
-  let tallest = height();
-  let keyboardSeen = false;
-  let giveUp;
-  const show = () => { html.classList.remove('ud-chat-keyboard'); clearTimeout(giveUp); };
-  const hide = () => {
-    if (hidden() || !isOpen()) return;
-    html.classList.add('ud-chat-keyboard');
-    keyboardSeen = false;
-    // If no keyboard shows up (e.g. a hardware keyboard), bring the button back.
-    clearTimeout(giveUp);
-    giveUp = setTimeout(() => { if (tallest - height() < 150) show(); }, 1500);
-  };
-  document.addEventListener('pointerdown', (e) => { if (inInput(e.target)) hide(); }, true);
-  document.addEventListener('focusin', (e) => { if (inInput(e.target)) hide(); });
-  document.addEventListener('focusout', () => requestAnimationFrame(() => { if (!inInput(document.activeElement)) show(); }));
-  vv.addEventListener('resize', () => {
-    const h = height();
-    if (!hidden()) { tallest = Math.max(tallest, h); return; }
-    if (tallest - h > 150) keyboardSeen = true;
-    else if (keyboardSeen) show();               // the keyboard went down while the input kept focus
-  });
-  addEventListener('orientationchange', () => { setTimeout(() => { tallest = height(); }, 400); });
-  // Closing the chat (X, tapping outside) brings the button back.
-  const watch = () => {
-    const r = root();
-    if (r) new MutationObserver(() => { if (!isOpen()) show(); }).observe(r, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-    return !!r;
-  };
-  if (!watch()) addEventListener('load', watch, { once: true });
-}
-
-// Open the site with ?kbdebug to see the keyboard numbers on screen (for checking on a real phone).
-if (/[?&]kbdebug\b/.test(location.search)) {
-  const box = document.createElement('pre');
-  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);border-radius:6px;pointer-events:none;';
-  document.body.appendChild(box);
-  setInterval(() => {
-    const w = root()?.querySelector('.chat-window')?.getBoundingClientRect();
-    const tg = root()?.querySelector('.chat-window-toggle');
-    const tr = tg?.getBoundingClientRect();
-    box.textContent = [
-      `inner ${innerWidth}x${innerHeight}  scrollY ${Math.round(scrollY)}`,
-      vv ? `vv h ${Math.round(vv.height)} top ${Math.round(vv.offsetTop)}` : 'vv none',
-      `phoneBrowser ${phoneBrowser}  hidden ${html.classList.contains('ud-chat-keyboard')}`,
-      w ? `win ${Math.round(w.top)}-${Math.round(w.bottom)}` : 'win -',
-      tg ? `button ${getComputedStyle(tg).display} ${Math.round(tr.top)}-${Math.round(tr.bottom)}` : 'button -',
-      `focus ${document.activeElement?.tagName}`
-    ].join('\n');
-  }, 250);
-}
-
 document.addEventListener('pointerdown', (e) => {
   if (!isOpen()) return;
   const r = root();
