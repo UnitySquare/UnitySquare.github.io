@@ -9,6 +9,6 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; scroll-behavior: auto !important; }
   .rv { opacity: 1; transform: none; filter: none; }
-  .fig .best { stroke-dashoffset: 0; }
+  .fig .best, .in .fig .best { animation: none; stroke-dashoffset: 0 !important; }
   .fig .room, .fig .branch { opacity: 1; }
 }

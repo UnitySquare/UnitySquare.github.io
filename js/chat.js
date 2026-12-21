@@ -8,8 +8,8 @@ const TEXT = {
   ko: {
     welcome: [
       '안녕하세요! Unitdice입니다.',
-      '서비스 소개나 협업 문의를 도와드릴게요.',
-      'AI가 답변 초안을 쓰고 담당자가 확인한 뒤 이메일로 답장드려요. 보내 주신 내용은 문의 응대에만 쓰이며, 주민등록번호나 카드번호 같은 민감한 정보는 적지 말아 주세요. [개인정보처리방침](/privacy/)',
+      '작업 소개나 개발·디자인 의뢰를 도와드릴게요.',
+      'AI가 답변 초안을 쓰고 제가 확인한 뒤 이메일로 답장드려요. 보내 주신 내용은 문의 응대에만 쓰이며, 주민등록번호나 카드번호 같은 민감한 정보는 적지 말아 주세요. [개인정보처리방침](/privacy/)',
     ],
     title: 'Unitdice 문의',
     subtitle: '궁금한 점을 남겨 주세요.',
@@ -23,11 +23,11 @@ const TEXT = {
   en: {
     welcome: [
       'Hi! This is Unitdice.',
-      'Ask us about our products or collaborations.',
-      'AI drafts a reply and a team member checks it before we email you. We only use what you send to answer your inquiry, so please do not share sensitive details like ID or card numbers. [Privacy Policy](/privacy/#en)',
+      'Ask me about my work, or about development and design projects.',
+      'AI drafts a reply and I check it before emailing you. I only use what you send to answer your inquiry, so please do not share sensitive details like ID or card numbers. [Privacy Policy](/privacy/#en)',
     ],
     title: 'Chat with Unitdice',
-    subtitle: 'Leave us a question.',
+    subtitle: 'Leave me a question.',
     getStarted: 'Start chat',
     inputPlaceholder: 'Type a message',
     closeButtonTooltip: 'Close',

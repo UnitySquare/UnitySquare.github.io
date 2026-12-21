@@ -2,14 +2,14 @@
 // All other page text lives directly in index.html (English) and ko/index.html (Korean).
 export const T = {
   en: {
-    words: ['games.', 'AI services.', 'AI games.', 'business tools.'],
+    words: ['services', 'AI', 'interfaces', 'brands', 'games', 'stories'],
     dieLabel: 'Roll the die to change the style', rollIntro: 'Roll the die',
     styles: ['Neural', 'Terminal', 'Horizon', 'Waves', 'Flow', 'Orbit'],
     styleLine: (n, name) => `Style ${n}: ${name}. Roll again`,
-    copied: a => `Email address copied: ${a}`, copyFail: a => `Our email address: ${a}`
+    copied: a => `Email address copied: ${a}`, copyFail: a => `My email address: ${a}`
   },
   ko: {
-    words: ['게임을', 'AI 서비스를', 'AI 게임을', '업무 도구를'],
+    words: ['서비스를', '에이아이를', '화면을', '브랜드를', '게임을', '이야기를'],
     dieLabel: '주사위를 굴려 스타일 바꾸기', rollIntro: '주사위를 굴려 보세요',
     styles: ['뉴럴', '터미널', '호라이즌', '웨이브', '플로우', '오빗'],
     styleLine: (n, name) => `${n}번 스타일: ${name}. 다시 굴려 보세요`,
@@ -27,7 +27,11 @@ export function setLang(next) {
 }
 
 // Each language has its own page (/ and /ko/), so the page itself decides the language.
+// Picking a language by hand is remembered, so the automatic redirect in each page's <head> stops overriding it.
 export function initI18n() {
-  document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }));
+  document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => {
+    try { localStorage.setItem('lang', a.dataset.lang); } catch (e) { /* storage blocked: the redirect just keeps guessing */ }
+    a.href = a.getAttribute('href').split('#')[0] + location.hash;
+  }));
   setLang(document.documentElement.lang === 'ko' ? 'ko' : 'en');
 }
