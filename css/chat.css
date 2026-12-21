@@ -112,3 +112,6 @@ html:root {
 @media (max-width: 600px) {
   #n8n-chat .chat-input textarea { font-size: 16px; }
 }
+/* Browser only, while the phone keyboard is up: hide the round button (it sat right under the send button)
+   so the window drops into its place. Set by js/chat.js; it comes back when the keyboard goes down. */
+.ud-chat-keyboard #n8n-chat .chat-window-toggle { display: none; }

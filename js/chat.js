@@ -100,6 +100,32 @@ function addCloseButton() {
 new MutationObserver(addCloseButton).observe(document.body, { childList: true, subtree: true });
 addCloseButton();
 
+// In the browser (not the installed app), the round button sits right above the phone keyboard, under the send
+// button, and gets tapped by mistake. While the keyboard is up, hide only the button so the window drops into its
+// place; nothing else is moved or resized. In the installed app the button is already under the keyboard.
+// The keyboard counts as up when the chat input has focus and the visible height is well below its tallest.
+const vv = window.visualViewport;
+const inBrowser = matchMedia('(display-mode: browser)').matches;
+let tallest = 0;
+function syncKeyboard() {
+  if (!vv || !inBrowser) return;
+  const h = vv.height * vv.scale;
+  tallest = Math.max(tallest, h);
+  const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
+  document.documentElement.classList.toggle('ud-chat-keyboard', typing && tallest - h > 150);
+}
+if (vv && inBrowser) {
+  vv.addEventListener('resize', syncKeyboard);
+  document.addEventListener('focusin', () => requestAnimationFrame(syncKeyboard));
+  document.addEventListener('focusout', () => requestAnimationFrame(syncKeyboard));
+  // Turning the phone changes the tallest height, so start over.
+  addEventListener('orientationchange', () => { tallest = 0; setTimeout(syncKeyboard, 300); });
+  // Re-check when the window opens or closes.
+  const watch = () => { const r = root(); if (r) new MutationObserver(syncKeyboard).observe(r, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); return !!r; };
+  if (!watch()) addEventListener('load', watch, { once: true });
+  syncKeyboard();
+}
+
 document.addEventListener('pointerdown', (e) => {
   if (!isOpen()) return;
   const r = root();
