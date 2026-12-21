@@ -96,9 +96,21 @@ function addCloseButton() {
   btn.addEventListener('click', close);
   heading.appendChild(btn);
 }
+// Mark the page while the chat is open, so phones can hide the floating toggle that sits right under the send button.
+const syncOpen = () => document.documentElement.classList.toggle('ud-chat-open', isOpen());
+let watching = false;
+function watchWindow() {
+  const r = root();
+  if (!r || watching) return;
+  watching = true;
+  new MutationObserver(syncOpen).observe(r, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+  syncOpen();
+}
+
 // The header is rendered by the library (and may re-render), so keep the X in place.
-new MutationObserver(addCloseButton).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { addCloseButton(); watchWindow(); }).observe(document.body, { childList: true, subtree: true });
 addCloseButton();
+watchWindow();
 
 document.addEventListener('pointerdown', (e) => {
   if (!isOpen()) return;
