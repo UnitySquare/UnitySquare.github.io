@@ -102,10 +102,8 @@ function addCloseButton() {
   heading.appendChild(btn);
 }
 // While the on-screen keyboard is up for the chat input, mark the page so the floating toggle hides (it sat right
-// under the send button) and the window sits right on top of the keyboard, sized to what is still visible.
-// The keyboard shows as the visible viewport getting much shorter than the tallest it has been at this width
-// (pinch zoom is factored out by the scale). Browsers differ: some shrink the page with the keyboard, others lay
-// the keyboard over it, so the window is placed from the visible viewport itself.
+// under the send button) and the window drops into its place. The keyboard shows as the visible viewport getting
+// much shorter than the tallest it has been at this width (pinch zoom is factored out by the scale).
 const vv = window.visualViewport;
 const tallest = {};
 const html = document.documentElement;
@@ -118,17 +116,12 @@ function syncKeyboard() {
     up = typing && tallest[innerWidth] - h > 150;
   }
   html.classList.toggle('ud-chat-keyboard', up);
-  // Place the window from the top of the visible area: browsers disagree on window.innerHeight while the keyboard
-  // is up (Android Chrome reports the visible height), but the visible area's own top and height are reliable.
-  const place = up && vv && Math.abs(vv.scale - 1) < 0.01;
-  html.classList.toggle('ud-chat-kb-placed', !!place);
-  if (place) {
-    const h = Math.round(Math.min(560, vv.height - 16));
-    html.style.setProperty('--ud-kb-height', h + 'px');
-    html.style.setProperty('--ud-kb-top', Math.round(vv.offsetTop + vv.height - 8 - h) + 'px');
+  // The window keeps its usual spot (the browser already lifts it above the keyboard); only its height is capped so
+  // the header stays on screen. Some phones report the visible height a little short, which just makes it shorter.
+  if (up && vv && Math.abs(vv.scale - 1) < 0.01) {
+    html.style.setProperty('--ud-kb-height', Math.round(Math.min(560, vv.height - 32)) + 'px');
   } else {
     html.style.removeProperty('--ud-kb-height');
-    html.style.removeProperty('--ud-kb-top');
   }
   showDebug();
 }
@@ -147,7 +140,7 @@ function showDebug() {
     `inner ${innerWidth}x${innerHeight}  doc ${html.clientHeight}`,
     vv ? `vv h ${Math.round(vv.height)} top ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(2)}` : 'vv none',
     `tallest ${Math.round(tallest[innerWidth] || 0)}  focus ${document.activeElement?.tagName}`,
-    `kb ${html.classList.contains('ud-chat-keyboard')}  placed ${html.classList.contains('ud-chat-kb-placed')}`,
+    `kb ${html.classList.contains('ud-chat-keyboard')}  cap ${html.style.getPropertyValue('--ud-kb-height') || '-'}`,
     w ? `win ${Math.round(w.top)}-${Math.round(w.bottom)}` : 'win -',
     `toggle ${tg ? getComputedStyle(tg).display : '-'}`
   ].join('\n');
