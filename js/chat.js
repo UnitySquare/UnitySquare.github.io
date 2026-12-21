@@ -82,12 +82,7 @@ const isOpen = () => {
   // While the close animation runs the window is still displayed; treat it as closed so a second tap doesn't reopen it.
   return !!win && getComputedStyle(win).display !== 'none' && !win.classList.contains('chat-window-transition-leave-active');
 };
-const close = () => {
-  if (!isOpen()) return;
-  // Drop focus from the chat input so the phone keyboard goes down with the window.
-  if (root()?.contains(document.activeElement)) document.activeElement.blur();
-  root()?.querySelector('.chat-window-toggle')?.click();
-};
+const close = () => { if (isOpen()) root()?.querySelector('.chat-window-toggle')?.click(); };
 
 function addCloseButton() {
   const heading = root()?.querySelector('.chat-heading');
@@ -101,78 +96,9 @@ function addCloseButton() {
   btn.addEventListener('click', close);
   heading.appendChild(btn);
 }
-// Track whether the on-screen keyboard is up for the chat input (the layout itself is left to the browser: moving
-// or hiding things while the keyboard opens made phones flicker or push the window under the keyboard).
-// The keyboard shows as the visible viewport getting much shorter than the tallest it has been at this width
-// (pinch zoom is factored out by the scale).
-const vv = window.visualViewport;
-const tallest = {};
-const html = document.documentElement;
-function syncKeyboard() {
-  const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
-  let up = typing;
-  if (vv) {
-    const h = vv.height * vv.scale;
-    tallest[innerWidth] = Math.max(tallest[innerWidth] || 0, h);
-    up = typing && tallest[innerWidth] - h > 150;
-  }
-  html.classList.toggle('ud-chat-keyboard', up);
-  showDebug();
-}
-// The round toggle sits right under the send button, so it gets tapped by mistake while typing. While the keyboard
-// is up, a tap on it only lowers the keyboard (the chat and the typed text stay); with the keyboard down it closes
-// the chat as usual. The state is read at touch-down, since the tap itself may already take focus off the input.
-let toggleTypedDown = false;
-document.addEventListener('pointerdown', (e) => {
-  toggleTypedDown = !!e.target.closest?.('#n8n-chat .chat-window-toggle') && isOpen() && html.classList.contains('ud-chat-keyboard');
-}, true);
-document.addEventListener('click', (e) => {
-  if (!toggleTypedDown || !e.target.closest?.('#n8n-chat .chat-window-toggle')) return;
-  toggleTypedDown = false;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  if (root()?.contains(document.activeElement)) document.activeElement.blur();
-}, true);
-// Open the site with ?kbdebug to see the keyboard numbers on screen (for checking on a real phone).
-let debugBox;
-function showDebug() {
-  if (!/[?&]kbdebug\b/.test(location.search)) return;
-  if (!debugBox) {
-    debugBox = document.createElement('pre');
-    debugBox.style.cssText = 'position:fixed;left:4px;top:4px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);border-radius:6px;pointer-events:none;';
-    document.body.appendChild(debugBox);
-  }
-  const w = root()?.querySelector('.chat-window')?.getBoundingClientRect();
-  const tg = root()?.querySelector('.chat-window-toggle');
-  debugBox.textContent = [
-    `inner ${innerWidth}x${innerHeight}  doc ${html.clientHeight}`,
-    vv ? `vv h ${Math.round(vv.height)} top ${Math.round(vv.offsetTop)} scale ${vv.scale.toFixed(2)}` : 'vv none',
-    `tallest ${Math.round(tallest[innerWidth] || 0)}  focus ${document.activeElement?.tagName}`,
-    `kb ${html.classList.contains('ud-chat-keyboard')}`,
-    w ? `win ${Math.round(w.top)}-${Math.round(w.bottom)}` : 'win -',
-    `toggle ${tg ? getComputedStyle(tg).display : '-'}`
-  ].join('\n');
-}
-const syncSoon = () => requestAnimationFrame(syncKeyboard);
-document.addEventListener('focusin', syncSoon);
-document.addEventListener('focusout', syncSoon);
-vv?.addEventListener('resize', syncKeyboard);
-vv?.addEventListener('scroll', syncKeyboard);
-window.addEventListener('resize', syncKeyboard);
-syncKeyboard();
-// Re-check when the window opens or closes (closing doesn't always move focus out of the input).
-let watching = false;
-function watchWindow() {
-  const r = root();
-  if (!r || watching) return;
-  watching = true;
-  new MutationObserver(syncKeyboard).observe(r, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
-}
-
 // The header is rendered by the library (and may re-render), so keep the X in place.
-new MutationObserver(() => { addCloseButton(); watchWindow(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(addCloseButton).observe(document.body, { childList: true, subtree: true });
 addCloseButton();
-watchWindow();
 
 document.addEventListener('pointerdown', (e) => {
   if (!isOpen()) return;
@@ -182,36 +108,10 @@ document.addEventListener('pointerdown', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
-// Opening the chat puts the cursor in the input so the phone keyboard comes up right away.
-// Phones only raise the keyboard for a focus made during the tap itself, and the input is still hidden then,
-// so a tiny stand-in field takes focus during the tap and hands it to the real input once the window shows.
-let standIn;
-function focusInputSoon() {
-  if (!standIn) {
-    standIn = document.createElement('input');
-    standIn.setAttribute('aria-hidden', 'true');
-    standIn.tabIndex = -1;
-    standIn.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;';
-    document.body.appendChild(standIn);
-  }
-  standIn.focus({ preventScroll: true });
-  const started = performance.now();
-  (function tryFocus() {
-    const input = root()?.querySelector('.chat-input textarea');
-    if (input && isOpen() && input.offsetParent) { input.focus({ preventScroll: true }); return; }
-    if (performance.now() - started < 1500) requestAnimationFrame(tryFocus);
-    else standIn.blur();
-  })();
-}
-// The round toggle: when it is about to open the window, bring the keyboard up with it.
-document.addEventListener('click', (e) => {
-  if (e.isTrusted && e.target.closest?.('#n8n-chat .chat-window-toggle') && !isOpen()) focusInputSoon();
-}, true);
-
 // Page links/buttons marked data-open-chat open the chat (their href="#contact" is the fallback if this script never loads).
 const open = () => {
   if (!isOpen()) root()?.querySelector('.chat-window-toggle')?.click();
-  focusInputSoon();
+  setTimeout(() => root()?.querySelector('.chat-input textarea')?.focus(), 350);
 };
 document.addEventListener('click', (e) => {
   const trigger = e.target.closest('[data-open-chat]');
