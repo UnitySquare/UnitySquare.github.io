@@ -7,10 +7,18 @@ export function initEffects() {
 
   /* Scroll reveal */
   const revealIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); } }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  const late = !document.documentElement.classList.contains('js');   // the page gave up waiting and already shows everything
   document.querySelectorAll('.rv').forEach(el => {
+    if (late) { el.classList.add('in', 'settled'); return; }
     revealIO.observe(el);
     el.addEventListener('transitionend', e => { if (e.target === el && e.propertyName === 'opacity') el.classList.add('settled'); });
   });
+
+  /* Card figures: their SVG animations run only while on screen. For reduced motion the page head already holds them still. */
+  if (!CALM) {
+    const figIO = new IntersectionObserver(es => es.forEach(e => { const svg = e.target.firstElementChild; if (e.isIntersecting) svg.unpauseAnimations(); else svg.pauseAnimations(); }));
+    document.querySelectorAll('.fig').forEach(f => figIO.observe(f));
+  }
 
   /* Header state */
   const bar = document.getElementById('bar');

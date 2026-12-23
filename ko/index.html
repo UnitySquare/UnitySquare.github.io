@@ -204,30 +204,62 @@
 <script>
 // Language auto-switch: visitors in Korea (Seoul time zone) or with a Korean browser get /ko/, everyone else gets /.
 // A language picked by hand (saved by js/i18n.js) always wins. Crawlers are never redirected, so both pages stay indexed.
+// yeti/ and daum/ are the Naver and Daum crawlers; people inside those apps send NAVER(inapp and DaumApps/ instead.
 (function () { try {
   var here = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var want = localStorage.getItem('lang');
   if (want !== 'ko' && want !== 'en') {
-    if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
+    if (/bot|crawl|spider|slurp|preview|lighthouse|yeti\/|inspectiontool|googleother|daum\/|daumoa/i.test(navigator.userAgent)) return;
     var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
     var langs = navigator.languages || [navigator.language || ''];
     want = (tz === 'Asia/Seoul' || langs.some(function (l) { return /^ko/i.test(l); })) ? 'ko' : 'en';
   }
   if (want !== here) location.replace((want === 'ko' ? '/ko/' : '/') + location.search + location.hash);
 } catch (e) {} })();
+// Sections below the first screen fade in on scroll: css/motion.css hides them only while <html> has the js class.
+// If js/main.js has not started within 4 seconds (a file failed or is stuck), show everything.
+(function (d) {
+  d.classList.add('js');
+  setTimeout(function () { if (!d.hasAttribute('data-ready')) d.classList.remove('js'); }, 4000);
+})(document.documentElement);
+// Reduced motion: hold the card figures at a moment that shows every part. CSS cannot stop SVG animation.
+// Done here, not in js/effects.js, so it also works when the scripts fail to load.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.addEventListener('readystatechange', function () {
+  document.querySelectorAll('.fig svg').forEach(function (s) { s.setCurrentTime(0.5); s.pauseAnimations(); });
+});
 </script>
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&family=Noto+Sans+KR:wght@400..800&family=JetBrains+Mono:wght@500..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/hero-styles.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/responsive.css">
 <link rel="stylesheet" href="/css/motion.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.46.5/dist/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.46.5/dist/style.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/css/chat.css">
+<!-- js/main.js and every module it imports, so they load side by side. Keep this list in step with js/main.js. -->
+<link rel="modulepreload" href="/js/main.js">
+<link rel="modulepreload" href="/js/env.js">
+<link rel="modulepreload" href="/js/i18n.js">
+<link rel="modulepreload" href="/js/effects.js">
+<link rel="modulepreload" href="/js/hero-canvas.js">
+<link rel="modulepreload" href="/js/headline.js">
+<link rel="modulepreload" href="/js/dice.js">
+<link rel="modulepreload" href="/js/video-preview.js">
+<link rel="modulepreload" href="/js/lightbox.js">
+<link rel="modulepreload" href="/js/nav.js">
+<link rel="modulepreload" href="/js/mail.js">
+<link rel="modulepreload" href="/js/install.js">
+<link rel="modulepreload" href="/js/scenes/util.js">
+<link rel="modulepreload" href="/js/scenes/neural.js">
+<link rel="modulepreload" href="/js/scenes/terminal.js">
+<link rel="modulepreload" href="/js/scenes/horizon.js">
+<link rel="modulepreload" href="/js/scenes/waves.js">
+<link rel="modulepreload" href="/js/scenes/flow.js">
+<link rel="modulepreload" href="/js/scenes/orbit.js">
 </head>
 <body id="top">
 <div class="noise" aria-hidden="true"></div>
@@ -239,8 +271,8 @@
     <div class="nav">
       <nav aria-label="Sections">
         <ul class="links">
-          <li><a href="#business" data-i18n="navBusiness">하는 일</a></li>
           <li><a href="#products" data-i18n="navProducts">프로젝트</a></li>
+          <li><a href="#business" data-i18n="navBusiness">하는 일</a></li>
           <li><a href="#games" data-i18n="navGames">영상</a></li>
           <li><a href="#contact" data-i18n="navContact">문의</a></li>
         </ul>
@@ -255,9 +287,9 @@
 </header>
 
 <div class="cursor-card" id="cursorCard" aria-hidden="true">
-  <video data-src="/videos/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
-  <video data-src="/videos/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
-  <video data-src="/videos/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
+  <video class="tall" data-src="/videos/previews/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
+  <video data-src="/videos/previews/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
+  <video data-src="/videos/previews/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
@@ -276,19 +308,19 @@
     <div class="scan" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1 class="rv" style="--i:0">
+        <h1 class="rise" style="--i:0">
           <span class="line" data-i18n="h1pre">소장하고픈</span>
           <span class="rot" id="rot" aria-live="off"><span class="in">서비스를</span></span>
           <span class="line" data-i18n="h1suf">만듭니다.</span>
         </h1>
-        <p class="lede rv" style="--i:1" data-i18n="lede">불편한 데서 시작해, 친구와 가족에게 자랑할 수 있을 때까지 다듬습니다. 기획부터 개발, 디자인, 운영까지 AI와 함께 혼자 끝까지 밀어붙입니다.</p>
-        <div class="ctas rv" style="--i:2">
+        <p class="lede rise" style="--i:1" data-i18n="lede">불편한 데서 시작해, 친구와 가족에게 자랑할 수 있을 때까지 다듬습니다. 기획부터 개발, 디자인, 운영까지 AI와 함께 혼자 끝까지 밀어붙입니다.</p>
+        <div class="ctas rise" style="--i:2">
           <a class="btn primary" href="#products"><span data-i18n="ctaProducts">만든 것 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
           <a class="btn ghost" href="#contact" data-i18n="ctaContact">연락하기</a>
         </div>
       </div>
-      <div class="roller rv" style="--i:2">
-        <div class="die-wrap"><button class="die" id="bigDie" data-face="1" type="button" aria-label="주사위를 굴려 스타일 바꾸기"></button></div>
+      <div class="roller rise" style="--i:2">
+        <div class="die-wrap"><button class="die" id="bigDie" data-face="1" type="button" aria-label="주사위를 굴려 스타일 바꾸기"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></button></div>
         <p class="result" id="result" aria-live="polite">주사위를 굴려 보세요</p>
       </div>
     </div>
@@ -299,6 +331,53 @@
       <span>Retrieval-augmented generation</span><span>LangGraph</span><span>AI assistants</span><span>Procedural generation</span><span>Game development</span><span>AI-powered game development</span><span>AI storytelling</span><span>AI agents</span><span>MCP</span><span>Service planning</span><span>PoC</span><span>MVP development</span><span>Route optimization</span><span>Browser games</span><span>UI/UX design</span><span>Brand identity</span><span>Editorial design</span><span>Product detail pages</span><span>Signage</span>
     </div>
   </div>
+
+  <section class="block" id="products">
+    <div class="wrap">
+      <div class="head rv">
+        <h2 data-i18n="prodTitle">프로젝트</h2>
+        <p data-i18n="prodNote">브라우저에서 바로 써 볼 수 있는 작업들이에요.</p>
+      </div>
+      <div class="products">
+        <article class="card product rv tilt" style="--i:0">
+          <div class="meta"><span class="chip" data-i18n="tagAI">AI 에이전트</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
+          <h3 data-i18n="p1">Galaxy S25 도우미</h3>
+          <p data-i18n="p1d">갤럭시 S25 사용설명서를 근거로 질문에 답하는 AI 챗봇입니다. 빠르게 답하는 "빠름" 모드와 웹까지 확인하는 "신중+웹" 모드를 고를 수 있습니다.</p>
+          <a class="go" href="https://chat.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">데모 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:1">
+          <div class="meta"><span class="chip" data-i18n="tagAI">AI 에이전트</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
+          <h3 data-i18n="aq">AI 문의 응대</h3>
+          <p data-i18n="aqd">홈페이지 챗봇이 받은 문의에 AI가 답변 초안을 쓰고, 제가 Slack에서 승인하면 이메일로 답장이 나갑니다.</p>
+          <a class="go" href="#contact" data-open-chat><span data-i18n="openChat">챗봇 열기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:1">
+          <div class="meta"><span class="chip" data-i18n="tagGame">게임</span><span class="live dev"><span class="dot"></span><span data-i18n="dev">개발 중</span></span></div>
+          <h3 data-i18n="p2">볼심(Ball Sim)</h3>
+          <p data-i18n="p2d">개발 중인 공 게임입니다. 지금은 기본 모드의 웨이브를 브라우저에서 바로 플레이할 수 있고, 도전·보스 모드는 준비하고 있습니다.</p>
+          <a class="go" href="https://unitdice.com/game/"><span data-i18n="preview">미리 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:2">
+          <div class="meta"><span class="chip" data-i18n="tagBuilt">AI로 개발</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
+          <h3 data-i18n="p3">광주 배송 경로 비교</h3>
+          <p data-i18n="p3d">광주 실제 도로망에서 정밀 방식과 클러스터 방식으로 같은 경유지를 돌아 주행거리를 비교합니다. 순서 없이 돌 때보다 최대 92% 짧은 경로를 찾습니다.</p>
+          <a class="go" href="https://unitdice.com/delivery/"><span data-i18n="demo">데모 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:3">
+          <div class="meta"><span class="chip" data-i18n="tagBuilt">AI로 개발</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
+          <h3 data-i18n="hd">IT 헬프데스크 예약</h3>
+          <p data-i18n="hdd">사무실별 IT 헬프데스크 방문을 1시간 단위로 예약합니다. 구글 시트를 데이터베이스로 써서 예약은 시트에 저장되고 남은 자리도 시트에서 읽어 오며, 관리자는 시트에서 바로 예약을 관리합니다.</p>
+          <a class="go" href="https://help.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">데모 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:4">
+          <div class="meta"><span class="chip" data-i18n="tagBuilt">AI로 개발</span><span class="live"><span class="pulse"></span><span data-i18n="service">운영 중</span></span></div>
+          <h3 data-i18n="mk">막차(Makcha)</h3>
+          <p data-i18n="mkd">막차가 끊긴 뒤의 한국을 둘러보는 웹 서비스입니다. 골목, 승강장, 불 켜진 가게 앞처럼 막차에서 첫차 사이의 장소와 장면을 담고 있습니다.</p>
+          <a class="go" href="https://makcha.unitdice.com/ko" target="_blank" rel="noopener"><span data-i18n="visit">서비스 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <section class="block" id="business">
     <div class="wrap">
@@ -342,9 +421,9 @@
             <path class="flow" id="f3" d="M191 70H208" marker-end="url(#ar)"/>
             <path class="flow" id="f4" d="M100 118V93" marker-end="url(#ar)"/>
             <circle class="pkt" r="3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M52 70H80"/></circle>
-            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin=".6s" repeatCount="indefinite" path="M100 118V92"/></circle>
-            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin=".8s" repeatCount="indefinite" path="M122 70H150"/></circle>
-            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M191 70H210"/></circle>
+            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M100 118V92"/></circle>
+            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M122 70H150"/></circle>
+            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M191 70H210"/></circle>
             <text class="lbl" x="32" y="38" data-i18n="fQ">질문</text>
             <text class="lbl" x="100" y="38" data-i18n="fR">검색</text>
             <text class="lbl" x="170" y="38" data-i18n="fG">생성</text>
@@ -453,55 +532,8 @@
             <path class="edge" d="M59 92C79.0 92 79.0 58 99 58"/><path class="edge" d="M59 92C79.0 92 79.0 126 99 126"/><path class="edge" d="M145 58C164.0 58 164.0 34 183 34"/><path class="edge" d="M145 58C164.0 58 164.0 80 183 80"/><path class="edge" d="M145 126C164.0 126 164.0 112 183 112"/><path class="edge" d="M145 126C164.0 126 164.0 150 183 150"/>
             <g class="branch hot" style="--d:0"><rect x="13.0" y="81.0" width="46" height="22" rx="4"/><rect class="ln" x="19.0" y="87" width="32" height="2.5" rx="1"/><rect class="ln" x="19.0" y="93.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:1"><rect x="99.0" y="47.0" width="46" height="22" rx="4"/><rect class="ln" x="105.0" y="53" width="32" height="2.5" rx="1"/><rect class="ln" x="105.0" y="59.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:2"><rect x="99.0" y="115.0" width="46" height="22" rx="4"/><rect class="ln" x="105.0" y="121" width="32" height="2.5" rx="1"/><rect class="ln" x="105.0" y="127.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:3"><rect x="183.0" y="23.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="29" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="35.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:4"><rect x="183.0" y="69.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="75" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="81.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:5"><rect x="183.0" y="101.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="107" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="113.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:6"><rect x="183.0" y="139.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="145" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="151.5" width="24" height="2.5" rx="1"/></g>
             <circle class="reader" r="3.5"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M59 92C79.0 92 79.0 58 99 58 L145 58C164.0 58 164.0 80 183 80"/></circle>
-            <circle class="reader" r="3.5"><animateMotion dur="5s" begin="2.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M59 92C79.0 92 79.0 126 99 126 L145 126C164.0 126 164.0 112 183 112"/></circle>
+            <circle class="reader" r="3.5"><animateMotion dur="5s" begin="-2.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M59 92C79.0 92 79.0 126 99 126 L145 126C164.0 126 164.0 112 183 112"/></circle>
           </svg></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="products">
-    <div class="wrap">
-      <div class="head rv">
-        <h2 data-i18n="prodTitle">프로젝트</h2>
-        <p data-i18n="prodNote">브라우저에서 바로 써 볼 수 있는 작업들이에요.</p>
-      </div>
-      <div class="products">
-        <article class="card product rv tilt" style="--i:0">
-          <div class="meta"><span class="chip" data-i18n="tagAI">AI 에이전트</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
-          <h3 data-i18n="p1">Galaxy S25 도우미</h3>
-          <p data-i18n="p1d">갤럭시 S25 사용설명서를 근거로 질문에 답하는 AI 챗봇입니다. 빠르게 답하는 "빠름" 모드와 웹까지 확인하는 "신중+웹" 모드를 고를 수 있습니다.</p>
-          <a class="go" href="https://chat.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">데모 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:1">
-          <div class="meta"><span class="chip" data-i18n="tagAI">AI 에이전트</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
-          <h3 data-i18n="aq">AI 문의 응대</h3>
-          <p data-i18n="aqd">홈페이지 챗봇이 받은 문의에 AI가 답변 초안을 쓰고, 제가 Slack에서 승인하면 이메일로 답장이 나갑니다.</p>
-          <a class="go" href="#contact" data-open-chat><span data-i18n="openChat">챗봇 열기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:1">
-          <div class="meta"><span class="chip" data-i18n="tagGame">게임</span><span class="live dev"><span class="dot"></span><span data-i18n="dev">개발 중</span></span></div>
-          <h3 data-i18n="p2">볼심(Ball Sim)</h3>
-          <p data-i18n="p2d">개발 중인 공 게임입니다. 지금은 기본 모드의 웨이브를 브라우저에서 바로 플레이할 수 있고, 도전·보스 모드는 준비하고 있습니다.</p>
-          <a class="go" href="https://unitdice.com/game/"><span data-i18n="preview">미리 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:2">
-          <div class="meta"><span class="chip" data-i18n="tagBuilt">AI로 개발</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
-          <h3 data-i18n="p3">광주 배송 경로 비교</h3>
-          <p data-i18n="p3d">광주 실제 도로망에서 정밀 방식과 클러스터 방식으로 같은 경유지를 돌아 주행거리를 비교합니다. 순서 없이 돌 때보다 최대 92% 짧은 경로를 찾습니다.</p>
-          <a class="go" href="https://unitdice.com/delivery/"><span data-i18n="demo">데모 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:3">
-          <div class="meta"><span class="chip" data-i18n="tagBuilt">AI로 개발</span><span class="live"><span class="pulse"></span><span data-i18n="live">데모 운영 중</span></span></div>
-          <h3 data-i18n="hd">IT 헬프데스크 예약</h3>
-          <p data-i18n="hdd">사무실별 IT 헬프데스크 방문을 1시간 단위로 예약합니다. 구글 시트를 데이터베이스로 써서 예약은 시트에 저장되고 남은 자리도 시트에서 읽어 오며, 관리자는 시트에서 바로 예약을 관리합니다.</p>
-          <a class="go" href="https://help.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">데모 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:4">
-          <div class="meta"><span class="chip" data-i18n="tagBuilt">AI로 개발</span><span class="live"><span class="pulse"></span><span data-i18n="service">운영 중</span></span></div>
-          <h3 data-i18n="mk">막차(Makcha)</h3>
-          <p data-i18n="mkd">막차가 끊긴 뒤의 한국을 둘러보는 웹 서비스입니다. 골목, 승강장, 불 켜진 가게 앞처럼 막차에서 첫차 사이의 장소와 장면을 담고 있습니다.</p>
-          <a class="go" href="https://makcha.unitdice.com/ko" target="_blank" rel="noopener"><span data-i18n="visit">서비스 보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
         </article>
       </div>
     </div>
@@ -516,25 +548,25 @@
       <div class="reel">
         <ul class="reel-list">
           <li class="rv" style="--i:0">
-            <a href="https://drive.google.com/file/d/1MJIk4n1jhYIPDwm3eHZN9Ue2HL6F9wXa/view" target="_blank" rel="noopener" data-video="0">
+            <a href="https://drive.google.com/file/d/1MJIk4n1jhYIPDwm3eHZN9Ue2HL6F9wXa/view" target="_blank" rel="noopener" data-video="0" data-full="/videos/survivors.mp4">
               <span><span class="t" data-i18n="p4">뱀서류 액션 게임 <span class="t-tag">프로토타입</span></span><span class="d" data-i18n="p4d">끝없이 몰려오는 적을 막아 내며 판마다 강해지는 액션 게임입니다.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid tall" data-src="/videos/previews/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
           <li class="rv" style="--i:1">
-            <a href="https://drive.google.com/file/d/1Z2uxGO4XgXYLdwN-K-b8ZwhyXW03UYQ8/view" target="_blank" rel="noopener" data-video="1">
+            <a href="https://drive.google.com/file/d/1Z2uxGO4XgXYLdwN-K-b8ZwhyXW03UYQ8/view" target="_blank" rel="noopener" data-video="1" data-full="/videos/dungeon.mp4">
               <span><span class="t" data-i18n="p5">던전 자동 생성 <span class="t-tag">기술 데모</span></span><span class="d" data-i18n="p5d">플레이할 때마다 새로운 던전 구조를 생성하는 시스템입니다.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid" data-src="/videos/previews/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
           <li class="rv" style="--i:2">
-            <a href="https://drive.google.com/file/d/16sjN_uSKK62ghG84Zq3OuG3CEU2WbnSN/view" target="_blank" rel="noopener" data-video="2">
+            <a href="https://drive.google.com/file/d/16sjN_uSKK62ghG84Zq3OuG3CEU2WbnSN/view" target="_blank" rel="noopener" data-video="2" data-full="/videos/n8n-demo.mp4">
               <span><span class="t" data-i18n="p6">AI 문의 응대 자동화 <span class="t-tag">시연 영상</span></span><span class="d" data-i18n="p6d">챗봇 문의가 AI 초안과 Slack 승인을 거쳐 이메일 답장으로 이어지는 과정을 보여 줍니다.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid" data-src="/videos/previews/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
         </ul>
       </div>
@@ -583,6 +615,5 @@
 </footer>
 
 <script type="module" src="/js/main.js"></script>
-<script type="module" src="/js/chat.js"></script>
 </body>
 </html>

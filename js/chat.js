@@ -16,6 +16,7 @@ const TEXT = {
     getStarted: '대화 시작',
     inputPlaceholder: '메시지를 입력하세요',
     closeButtonTooltip: '닫기',
+    send: '보내기',
     limited: '요청이 너무 많아 잠시 제한되었어요. 1분 뒤에 다시 시도해 주세요.',
     error: `지금은 답변이 어려워요. 잠시 후 다시 시도하시거나 ${MAIL}으로 문의해 주세요.`,
     offline: `연결이 원활하지 않아요. 잠시 후 다시 시도하시거나 ${MAIL}으로 문의해 주세요.`,
@@ -31,6 +32,7 @@ const TEXT = {
     getStarted: 'Start chat',
     inputPlaceholder: 'Type a message',
     closeButtonTooltip: 'Close',
+    send: 'Send',
     limited: 'Too many requests. Please try again in a minute.',
     error: `We can't answer right now. Please try again later or email ${MAIL}.`,
     offline: `Connection problem. Please try again later or email ${MAIL}.`,
@@ -96,9 +98,33 @@ function addCloseButton() {
   btn.addEventListener('click', close);
   heading.appendChild(btn);
 }
-// The header is rendered by the library (and may re-render), so keep the X in place.
-new MutationObserver(addCloseButton).observe(document.body, { childList: true, subtree: true });
-addCloseButton();
+// The library draws its round button as a plain <div> and its send button without a name.
+// Make both work with the Tab key, Enter/Space and screen readers.
+function labelControls() {
+  root()?.querySelector('.chat-input-send-button')?.setAttribute('aria-label', t.send);
+  const el = root()?.querySelector('.chat-window-toggle');
+  if (!el) return;
+  if (!el.hasAttribute('role')) {
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', t.title);
+    el.tabIndex = 0;
+    // Open on key release: opening moves the cursor to the input, and a key still held down would repeat there
+    // (a repeating Enter would send an unfinished message).
+    const isPress = (e) => e.key === 'Enter' || e.key === ' ';
+    let armed = false;
+    el.addEventListener('keydown', (e) => { if (isPress(e)) { e.preventDefault(); if (!e.repeat) armed = true; } });
+    el.addEventListener('keyup', (e) => { if (isPress(e) && armed) { armed = false; el.click(); } });
+    el.addEventListener('blur', () => { armed = false; });
+    // Every open/close path clicks this button; the library updates the window right after the click.
+    const sayState = () => el.setAttribute('aria-expanded', String(isOpen()));
+    el.addEventListener('click', () => setTimeout(sayState));
+    sayState();
+  }
+}
+// The header is rendered by the library (and may re-render), so keep the X and the labels in place.
+const patchChat = () => { addCloseButton(); labelControls(); };
+new MutationObserver(patchChat).observe(document.body, { childList: true, subtree: true });
+patchChat();
 
 document.addEventListener('pointerdown', (e) => {
   if (!isOpen()) return;
@@ -106,12 +132,21 @@ document.addEventListener('pointerdown', (e) => {
   const inside = r && (r.querySelector('.chat-window')?.contains(e.target) || r.querySelector('.chat-window-toggle')?.contains(e.target));
   if (!inside && !e.target.closest('[data-open-chat]')) close();
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !isOpen()) return;
+  const at = document.activeElement;
+  const inChat = !at || at === document.body || root()?.contains(at);
+  close();
+  // Keep keyboard users at the chat instead of the page top, but leave them where they are if they had moved on.
+  if (inChat) root()?.querySelector('.chat-window-toggle')?.focus();
+});
 
 // Opening the chat puts the cursor in the input right away, so the phone keyboard comes up with the window.
 // Phones only raise the keyboard for a focus made during the tap, so focus right after the library's own click
 // handler has shown the window (its update runs as soon as that handler returns), not on a timer.
 const focusInput = () => { const el = root()?.querySelector('.chat-input textarea'); if (el && isOpen()) el.focus(); };
+// The round button takes focus itself when pressed, so check for the input, not just anything inside the chat.
+const inputFocused = () => !!document.activeElement?.closest?.('#n8n-chat .chat-input');
 let wasOpen = false;
 document.addEventListener('click', (e) => {
   if (e.target.closest?.('#n8n-chat .chat-window-toggle')) wasOpen = isOpen();
@@ -120,9 +155,9 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest?.('#n8n-chat .chat-window-toggle') || wasOpen) return;
   focusInput();
   queueMicrotask(() => {
-    if (root()?.contains(document.activeElement)) return;
+    if (inputFocused()) return;
     focusInput();
-    if (!root()?.contains(document.activeElement)) requestAnimationFrame(focusInput);
+    if (!inputFocused()) requestAnimationFrame(focusInput);
   });
 });
 
@@ -139,7 +174,7 @@ function syncKeyboard() {
   const page = innerHeight, visible = vv.height * vv.scale;
   tallPage = Math.max(tallPage, page);
   tallVisible = Math.max(tallVisible, visible);
-  const typing = isOpen() && !!document.activeElement?.closest?.('#n8n-chat .chat-input');
+  const typing = isOpen() && inputFocused();
   if (typing && tallPage - page > 150) pageShrinks = true;
   const keyboard = pageShrinks ? tallPage - page > 150 : tallVisible - visible > 150;
   document.documentElement.classList.toggle('ud-chat-keyboard', typing && keyboard);

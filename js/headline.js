@@ -13,7 +13,8 @@ export function initHeadline() {
   }
   function startRot() {
     const words = T[state.lang].words;
-    clearInterval(rotTimer); wi = 0; setWord(words[0], false);
+    clearInterval(rotTimer); wi = 0;
+    if (rot.textContent.trim() !== words[0]) setWord(words[0], false);   // the page already shows the first word
     if (CALM) return;
     rotTimer = setInterval(() => { wi = (wi + 1) % words.length; setWord(words[wi], true); }, 2600);
   }

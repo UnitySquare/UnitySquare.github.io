@@ -3,32 +3,44 @@ export function initLightbox() {
   const box = document.getElementById('lightbox'), vid = document.getElementById('lbVideo');
   const title = document.getElementById('lbTitle'), fail = document.getElementById('lbFail'), drive = document.getElementById('lbDrive');
   const closeBtn = document.getElementById('lbClose');
-  const SRC = ['/videos/survivors.mp4', '/videos/dungeon.mp4', '/videos/n8n-demo.mp4'];
-  const POSTER = ['/images/survivors-poster.jpg', '/images/dungeon-poster.jpg', '/images/n8n-demo-poster.jpg'];
-  let lastFocus = null;
-  function open(i, link) {
-    lastFocus = link;
+  // The page is the only list of clips: the reel link names the full video, its list item holds the poster
+  const reelLink = n => document.querySelector(`.reel-list a[data-video="${n}"]`);
+  const shape = r => vid.style.setProperty('--r', r); // width / height, sizes the player in css/components.css
+  let lastFocus = null, shown = false, timer = 0, resume = [];
+  function open(reel, link) {
+    clearTimeout(timer); // reopened while the last clip was still fading out
+    shown = true; lastFocus = link;
+    const clip = reel.closest('li').querySelector('.inline-vid');
     const t = link.querySelector('.t'); title.textContent = (t ? t.firstChild.textContent : link.textContent).trim();
     drive.href = link.href; fail.hidden = true; vid.hidden = false;
     document.getElementById('cursorCard').classList.remove('show');
-    box.hidden = false; requestAnimationFrame(() => box.classList.add('open'));
+    resume = [...document.querySelectorAll('.inline-vid')].filter(v => !v.paused); resume.forEach(v => v.pause());
+    box.hidden = false; requestAnimationFrame(() => box.classList.toggle('open', shown));
     document.documentElement.style.overflow = 'hidden';
-    vid.poster = POSTER[i]; vid.src = SRC[i]; vid.currentTime = 0;
+    shape(clip.classList.contains('tall') ? '420 / 718' : '16 / 9'); // a good guess until the video tells its real size
+    vid.poster = clip.poster; vid.src = reel.dataset.full; vid.currentTime = 0;
     vid.play().catch(() => {});
     closeBtn.focus();
   }
   function close() {
-    box.classList.remove('open'); vid.pause();
-    setTimeout(() => { box.hidden = true; vid.removeAttribute('src'); vid.load(); }, 250);
+    if (!shown) return;
+    shown = false; box.classList.remove('open'); vid.pause();
+    timer = setTimeout(() => { box.hidden = true; vid.removeAttribute('src'); vid.load(); }, 250);
     document.documentElement.style.overflow = '';
+    // Turning the phone can move a clip off screen meanwhile; js/video-preview.js plays that one when it is seen again
+    resume.forEach(v => { const r = v.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); }); resume = [];
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
+  vid.addEventListener('loadedmetadata', () => { if (vid.videoWidth) shape(`${vid.videoWidth} / ${vid.videoHeight}`); });
   vid.addEventListener('error', () => { if (!box.hidden) { vid.hidden = true; fail.hidden = false; } });
-  document.querySelectorAll('.reel-list a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(+a.dataset.video, a); }));
-  document.querySelectorAll('[data-play-video]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(+a.dataset.playVideo, a); }));
-  document.querySelectorAll('.inline-vid').forEach((v, i) => v.addEventListener('click', () => open(i, document.querySelectorAll('.reel-list a')[i])));
+  document.querySelectorAll('.reel-list a[data-video]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(a, a); }));
+  document.querySelectorAll('[data-play-video]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(reelLink(a.dataset.playVideo), a); }));
+  document.querySelectorAll('.inline-vid').forEach(v => v.addEventListener('click', () => { const a = v.closest('li').querySelector('a[data-video]'); open(a, a); }));
   closeBtn.addEventListener('click', close);
-  box.addEventListener('click', e => { if (e.target === box) close(); });
+  // The dark space beside the clip belongs to .lb-inner. Close on it too, but not when a drag on the seek bar ends there.
+  let pressed = null;
+  box.addEventListener('pointerdown', e => { pressed = e.target; });
+  box.addEventListener('click', e => { if (e.target === box || (e.target === pressed && e.target.matches('.lb-inner'))) close(); });
   addEventListener('keydown', e => {
     if (box.hidden) return;
     if (e.key === 'Escape') close();

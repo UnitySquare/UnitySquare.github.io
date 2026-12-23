@@ -1,7 +1,7 @@
 /* Dice, marquee, cards, infographics, products, games reel, contact, footer */
 /* Dice */
-.roller { display: grid; justify-items: center; gap: 1.4rem; perspective: 800px; width: 17rem; }
-.die-wrap { position: relative; animation: bob 5s ease-in-out infinite; }
+.roller { display: grid; justify-items: center; gap: 1.4rem; width: 17rem; }
+.die-wrap { position: relative; perspective: 800px; animation: bob 5s ease-in-out infinite; }
 .die-wrap::before { content: ""; position: absolute; inset: -25%; border-radius: 50%; background: radial-gradient(circle, rgba(240,56,75,.45), transparent 65%); }
 @keyframes bob { 50% { transform: translateY(-14px); } }
 .die {
@@ -43,7 +43,7 @@
 
 .areas { display: grid; gap: 1.25rem; }
 .area { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1.5rem, 3.5vw, 2.5rem); }
-.area .num { display: block; font: 600 0.9rem/1 "JetBrains Mono", ui-monospace, monospace; color: var(--accent); margin-bottom: 1rem; letter-spacing: .05em; }
+.area .num { display: block; font: 600 0.9rem/1 "JetBrains Mono", "Noto Sans KR", ui-monospace, monospace; color: var(--accent); margin-bottom: 1rem; letter-spacing: .05em; }
 .area h3 { font: 800 clamp(1.6rem, 3vw, 2.2rem)/1.15 var(--display); margin: 0 0 0.8rem; letter-spacing: -0.03em; }
 .area .lead { margin: 0 0 1.4rem; color: var(--muted); font-size: 1.05rem; max-width: 40ch; }
 .offer { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -57,9 +57,6 @@
 .fig { border-radius: 0.9rem; margin: 0 0 1.4rem; padding: 0.6rem; background: rgba(5,6,15,.55); border: 1px solid var(--edge); }
 .fig svg { display: block; width: 100%; height: auto; }
 .fig .grid { stroke: rgba(255,255,255,.05); }
-.fig .room { fill: rgba(255,255,255,.04); stroke: rgba(238,240,250,.7); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
-.fig .room.start { fill: rgba(240,56,75,.2); stroke: var(--accent-soft); }
-.fig .hall { stroke: rgba(255,255,255,.14); stroke-width: 6; fill: none; stroke-linecap: square; }
 .fig .player { fill: #fff; filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
 .fig .enemy { fill: rgba(240,56,75,.15); stroke: var(--accent); stroke-width: 1.5; }
 .fig .shot { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
@@ -72,7 +69,6 @@
 .fig .branch { opacity: 0; transform-box: fill-box; transform-origin: left center; }
 .in .fig .branch { animation: pop .5s cubic-bezier(.2,1.4,.4,1) forwards; animation-delay: calc(var(--d) * 0.22s + .2s); }
 .fig .reader { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
-.fig .hero-dot { fill: #fff; filter: drop-shadow(0 0 6px #fff); }
 .fig .node { fill: #0B0D1F; stroke: rgba(255,255,255,.35); stroke-width: 1.5; }
 .fig .node.hot { fill: var(--accent); stroke: none; filter: drop-shadow(0 0 8px rgba(240,56,75,.7)); }
 .fig .ico { stroke: var(--ink); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -93,8 +89,6 @@
 .fig .stop { fill: #0B0D1F; stroke: var(--ink); stroke-width: 1.5; }
 .fig .num { fill: var(--ink); font: 700 10px var(--body); text-anchor: middle; dominant-baseline: central; }
 .fig .depot { fill: var(--accent); }
-.fig .room { opacity: 0; }
-.in .fig .room { animation: pop .5s cubic-bezier(.2,1.4,.4,1) forwards; animation-delay: calc(var(--d) * 0.18s + .2s); }
 @keyframes pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
 .fig .node.hot { animation: glowp 2.4s ease-in-out infinite; }
 @keyframes glowp { 50% { filter: drop-shadow(0 0 16px rgba(240,56,75,.95)); } }
@@ -150,13 +144,16 @@
   box-shadow: 0 30px 80px -10px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.15), 0 0 50px -12px rgba(240,56,75,.6);
   opacity: 0; scale: .85; rotate: -3deg; transform: translate3d(-9999px, 0, 0); transition: opacity .25s, scale .3s cubic-bezier(.2,1.3,.4,1), rotate .3s;
 }
+.cursor-card.tall { width: clamp(180px, 16vw, 230px); aspect-ratio: 420 / 718; }
 .cursor-card.show { opacity: 1; scale: 1; rotate: 0deg; }
 .cursor-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .cursor-card video.on { opacity: 1; }
 @media (hover: none) {
   .cursor-card { display: none; }
   .inline-vid { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.9rem; margin: 0 0 1.4rem; background: #000; border: 1px solid var(--edge); }
+  .inline-vid.tall { width: min(100%, calc(70vh * 420 / 718)); width: min(100%, calc(70svh * 420 / 718)); aspect-ratio: 420 / 718; } /* portrait clip: at most 70% of the screen height */
   .inline-vid.broken { display: none; }
+  .reel-list a { color: var(--ink); } /* nothing lights the titles up without a hover */
 }
 
 /* Video lightbox */
@@ -170,7 +167,10 @@
 .lb-close { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--edge); background: var(--glass2); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .lb-close:hover { background: var(--accent); border-color: transparent; }
 .lb-close svg { width: 1rem; height: 1rem; }
-#lbVideo { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 0.9rem; box-shadow: 0 30px 80px -20px rgba(0,0,0,.9), 0 0 0 1px var(--edge); }
+/* The player keeps the shape of the clip (--r, set in js/lightbox.js) and always fits under the title row: the width
+   follows from the free height, so it is right before the video has loaded. 46rem: portrait clips are about that tall. */
+#lbVideo { --h: min(100vh - 8rem, 46rem); display: block; width: min(100%, calc(var(--h) * var(--r, 16 / 9))); height: auto; aspect-ratio: var(--r, 16 / 9); margin: 0 auto; background: #000; border-radius: 0.9rem; box-shadow: 0 30px 80px -20px rgba(0,0,0,.9), 0 0 0 1px var(--edge); }
+@supports (height: 100dvh) { #lbVideo { --h: min(100dvh - 8rem, 46rem); } }
 .lb-fail { margin: 1rem 0 0; color: var(--muted); }
 .lb-fail a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: .2em; }
 
@@ -203,7 +203,7 @@ footer .install-row[hidden] { display: none; }
 .install-guide h2 { margin: 0 0 0.9rem; font: 700 1.15rem/1.3 var(--display); }
 .install-guide ol { margin: 0 0 1.25rem; padding-left: 1.2rem; color: var(--muted); line-height: 1.6; }
 .install-guide b { color: var(--ink); }
-.install-guide button { width: 100%; padding: 0.7rem; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 600 0.92rem/1 var(--body); cursor: pointer; }
+.install-guide button { width: 100%; padding: 0.7rem; border: 0; border-radius: 999px; background: var(--accent-fill, #DB2C40); color: #fff; font: 600 0.92rem/1 var(--body); cursor: pointer; }
 footer address { font-style: normal; text-align: right; }
 footer a { color: var(--muted); }
 

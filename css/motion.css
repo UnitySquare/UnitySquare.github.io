@@ -1,14 +1,21 @@
 /* Scroll reveal and reduced-motion support */
-/* Scroll reveal */
-.rv { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1), filter .9s; transition-delay: calc(var(--i, 0) * 90ms); }
+/* First screen: plain CSS, so the headline never waits for JavaScript */
+.rise { animation: rise 1.1s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } }
+
+/* Scroll reveal. Content is hidden only while <html> has the js class, which the page head adds and takes back
+   if js/main.js has not started in time. :where() keeps the weight of this rule at a single class. */
+:where(.js) .rv { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1), filter .9s; transition-delay: calc(var(--i, 0) * 90ms); }
 .rv.in { opacity: 1; transform: none; filter: none; }
 .rv.settled { transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s; transition-delay: 0s; }
-.hero .rv { transition-duration: 1.1s; }
-
+/* Without JavaScript the card figures show their finished state */
+html:not(.js) .fig .branch { opacity: 1; animation: none; }
+html:not(.js) .fig .best { stroke-dashoffset: 0 !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; scroll-behavior: auto !important; }
   .rv { opacity: 1; transform: none; filter: none; }
+  .rise { animation: none; }
   .fig .best, .in .fig .best { animation: none; stroke-dashoffset: 0 !important; }
-  .fig .room, .fig .branch { opacity: 1; }
+  .fig .branch { opacity: 1; }
 }

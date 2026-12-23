@@ -1,9 +1,13 @@
 // Service worker: makes the site installable and keeps the main pages readable offline.
 // Same-origin requests go to the network first (skipping the browser's 10-minute cache) so every deploy shows up
-// right away, and fall back to the cached copy when offline. The Unity game and videos are left alone.
-const VERSION = 'v3';
+// right away, and fall back to the cached copy when offline or when the network is slow.
+// The Unity game and videos are left alone.
+const VERSION = 'v4';
 const CACHE = `unitdice-${VERSION}`;
 const FONT_CACHE = 'unitdice-fonts';
+const WAIT = 3000;        // how long a page waits for the network when a cached copy is at hand
+const SLOW_FOR = 30000;   // after one slow answer, use cached copies at once for this long
+let slowUntil = 0;
 
 const SHELL = [
   '/', '/ko/', '/privacy/',
@@ -22,7 +26,8 @@ const SKIP = [/^\/game\//, /^\/videos\//, /^\/delivery\//];
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => Promise.all(SHELL.map(url => cache.add(url).catch(() => {}))))
+      // 'reload' skips the browser's 10-minute cache, which could still hold files from before this deploy
+      .then(cache => Promise.all(SHELL.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -50,7 +55,7 @@ self.addEventListener('fetch', event => {
   if (SKIP.some(re => re.test(url.pathname))) return;
   if (req.headers.has('range')) return;
 
-  event.respondWith(networkFirst(req));
+  event.respondWith(networkFirst(req, fetchAndSave(event)));
 });
 
 // GitHub Pages lets browsers reuse files for 10 minutes, so after a deploy a phone could keep the old CSS/JS.
@@ -62,15 +67,40 @@ function fetchFresh(req) {
     .then(res => (res.redirected ? Response.redirect(res.url, 302) : res));
 }
 
-async function networkFirst(req) {
+// Every good answer updates the cache. waitUntil keeps the worker alive for one that comes after the page got its cached copy.
+function fetchAndSave(event) {
+  const fresh = fetchFresh(event.request);
+  event.waitUntil(fresh.then(async res => {
+    if (!res.ok || res.type !== 'basic') return;
+    const copy = res.clone();                       // before the page starts reading the answer
+    await (await caches.open(CACHE)).put(event.request, copy);
+  }).catch(() => {}));
+  return fresh;
+}
+
+// A page is saved under the address it was opened with (/?utm=... too): prefer the exact one, then the plain one, then any.
+async function savedCopy(cache, req) {
+  const hit = await cache.match(req);
+  if (hit || req.mode !== 'navigate') return hit;
+  return await cache.match(new URL(req.url).pathname) || cache.match(req, { ignoreSearch: true });
+}
+
+async function networkFirst(req, fresh) {
   const cache = await caches.open(CACHE);
+  const hit = await savedCopy(cache, req);
+  if (hit) {
+    if (Date.now() < slowUntil) return hit;
+    // Only the page itself is timed. Its CSS and JS then follow the same choice, so one visit never mixes old and new files.
+    if (req.mode !== 'navigate') return fresh.catch(() => hit);
+    const late = new Promise(done => setTimeout(done, WAIT));
+    const res = await Promise.race([fresh.catch(() => hit), late]);
+    if (res) return res;
+    slowUntil = Date.now() + SLOW_FOR;
+    return hit;
+  }
   try {
-    const res = await fetchFresh(req);
-    if (res.ok && res.type === 'basic') cache.put(req, res.clone());
-    return res;
+    return await fresh;
   } catch (err) {
-    const hit = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
-    if (hit) return hit;
     if (req.mode === 'navigate') {
       const home = new URL(req.url).pathname.startsWith('/ko') ? '/ko/' : '/';
       const fallback = await cache.match(home);

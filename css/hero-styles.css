@@ -11,6 +11,10 @@
 .hero[data-v="2"] .orb { opacity: 0; }
 .hero[data-v="2"] h1, .hero[data-v="2"] .lede { font-family: "JetBrains Mono", "Noto Sans KR", ui-monospace, monospace; }
 .hero[data-v="2"] h1 { font-weight: 700; letter-spacing: -0.09em; }
+:lang(ko) .hero[data-v="2"] h1 { letter-spacing: -0.03em; }
+/* soft dark patch behind the copy, so the falling letters don't run through it (behind the text: .hero-grid is the stacking context) */
+.hero[data-v="2"] .hero-copy { position: relative; }
+.hero[data-v="2"] .hero-copy::before { content: ""; position: absolute; inset: -1.5rem auto -1.5rem -3.5rem; width: min(100% + 7rem, 46rem); z-index: -1; pointer-events: none; background: rgba(5,6,15,.94); filter: blur(2.2rem); }
 .hero[data-v="2"] .rot span.in::after { content: ""; display: inline-block; width: .5em; height: .9em; margin-left: .12em; vertical-align: -.08em; background: var(--accent); animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .hero[data-v="2"] .btn { border-radius: 0.2rem; font-family: "JetBrains Mono", "Noto Sans KR", monospace; }
@@ -30,5 +34,6 @@
 .hero[data-v="5"] .rot { height: 1.12em; }
 /* 6: orbit sphere, outlined type */
 .hero[data-v="6"] .orb { opacity: .2; }
-.hero[data-v="6"] h1 .line { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+/* Korean letters are built from overlapping strokes: the fill on top hides the lines inside, leaving 1.5px of the 3px outside */
+.hero[data-v="6"] h1 .line { color: var(--bg); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 @media (prefers-reduced-motion: reduce) { .hero[data-v="2"] .rot span.in::after { animation: none; } }

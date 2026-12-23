@@ -2,7 +2,7 @@
 import { CALM, FINE } from './env.js';
 
 export function initVideoPreview() {
-  const card = document.getElementById('cursorCard');
+  const card = document.getElementById('cursorCard'), box = document.getElementById('lightbox');
   const vids = [...card.querySelectorAll('video')];
   const links = [...document.querySelectorAll('.reel-list a')];
   const broken = new Set();
@@ -13,7 +13,9 @@ export function initVideoPreview() {
     }
   }
   if (!FINE) {
-    const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { load(v); if (!CALM) v.play().catch(() => {}); } else v.pause(); }), { threshold: 0.4 });
+    // Less motion, data saver or a very slow line: the poster stays, a tap still opens the full video
+    const still = () => { const c = navigator.connection; return CALM || (c && (c.saveData || /2g/.test(c.effectiveType))); };
+    const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !still()) { load(v); v.play().catch(() => {}); } else v.pause(); }), { threshold: 0.4 });
     document.querySelectorAll('.inline-vid').forEach(v => io.observe(v));
     return;
   }
@@ -37,6 +39,7 @@ export function initVideoPreview() {
     if (broken.has(v.dataset.src)) return;
     load(v);
     vids.forEach((o, j) => { o.classList.toggle('on', j === i); if (j !== i) o.pause(); });
+    card.classList.toggle('tall', v.classList.contains('tall')); // the card takes the shape of the clip
     current = i; v.play().catch(() => {});
     card.classList.add('show');
     links.forEach(a => a.classList.toggle('active', +a.dataset.video === i));
@@ -44,10 +47,15 @@ export function initVideoPreview() {
   function hide() { card.classList.remove('show'); vids.forEach(v => v.pause()); links.forEach(a => a.classList.remove('active')); current = -1; }
   links.forEach(a => {
     const i = +a.dataset.video;
-    a.addEventListener('mouseenter', e => { follow(e.clientX, e.clientY, !card.classList.contains('show')); show(i); });
+    // show() first: it sets the card's shape, which follow() measures
+    a.addEventListener('mouseenter', e => { const jump = !card.classList.contains('show'); show(i); follow(e.clientX, e.clientY, jump); });
     a.addEventListener('mousemove', e => follow(e.clientX, e.clientY));
     a.addEventListener('mouseleave', hide);
-    a.addEventListener('focus', () => { const r = a.getBoundingClientRect(); follow(r.left + Math.min(r.width, 560), r.top + r.height / 2, true); show(i); });
+    a.addEventListener('focus', () => {
+      // Keyboard focus only. The lightbox is still on screen when it hands focus back, and that needs no preview
+      if (!a.matches(':focus-visible') || !box.hidden) return;
+      const r = a.getBoundingClientRect(); show(i); follow(r.left + Math.min(r.width, 560), r.top + r.height / 2, true);
+    });
     a.addEventListener('blur', hide);
   });
   addEventListener('scroll', () => { if (current >= 0 && !document.querySelector('.reel-list a:hover')) hide(); }, { passive: true });

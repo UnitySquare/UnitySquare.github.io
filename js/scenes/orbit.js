@@ -11,6 +11,7 @@ export default {
     st.pv += -st.pulse * .0035; st.pv *= .93; st.pulse += st.pv;
     const R = Math.min(W, H) * (W < 760 ? .42 : .36) * (1 + Math.max(0, st.pulse) * .55);
     const ty = t * .00025 + st.spin + (mouse.x > -999 ? (mouse.x / W - .5) * 1.2 : 0), tx = .35 + (mouse.y > -999 ? (mouse.y / H - .5) * .6 : 0);
+    if (!(t - st.at < 500)) st.ry = ty; st.at = t;   // first drawing or back from a pause: ty grew with page time, chasing it would whirl
     st.ry += (ty - st.ry) * .08; st.rx += (tx - st.rx) * .05;
     const cyR = Math.cos(st.ry), syR = Math.sin(st.ry), cxR = Math.cos(st.rx), sxR = Math.sin(st.rx);
     for (let k = 0; k < st.sp.length; k++) { const [x, y, z] = st.sp[k];

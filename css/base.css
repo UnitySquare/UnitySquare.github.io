@@ -1,16 +1,24 @@
 /* Colors, fonts, page background and ambient layers */
 :root {
-  --bg: #05060F; --bg2: #0A0C1C; --ink: #EEF0FA; --muted: #9096B8; --dim: #5D6386;
+  color-scheme: dark;
+  --bg: #05060F; --bg2: #0A0C1C; --ink: #EEF0FA; --muted: #9096B8; --dim: #7A80A6;
   --glass: rgba(255,255,255,0.04); --glass2: rgba(255,255,255,0.07); --edge: rgba(255,255,255,0.09);
-  --violet: #7C5CFF; --cyan: #22D3EE; --pink: #FF3D7F; --green: #34D399;
+  --green: #34D399;
+  /* --accent is for red text and shapes. White text on red goes on --accent-fill, which is dark enough to read (4.5:1 or more). */
   --accent: #F0384B; --accent-hi: #FF5163; --accent-soft: #FF8C97;
+  --accent-fill: #DB2C40; --accent-fill-hi: #C9273A;
   --display: "Bricolage Grotesque", "Noto Sans KR", system-ui, sans-serif;
   --body: "Instrument Sans", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* Korean pages put the Korean font first: Instrument Sans draws "·" so narrow that "기능·화면" looks like one word.
+   English parts of a Korean page (the English privacy policy) keep the Latin font first. */
+:root:lang(ko) { --body: "Noto Sans KR", "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:root:lang(ko) [lang="en"] { --body: "Instrument Sans", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif; font-family: var(--body); }
 *, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }   /* a display rule elsewhere must not bring a hidden element back */
 html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 5.5rem); scroll-behavior: smooth; background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.65 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 :lang(ko) body { word-break: keep-all; line-height: 1.75; }

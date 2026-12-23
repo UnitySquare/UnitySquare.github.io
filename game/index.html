@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Ball Sim — Unitdice</title>
     <meta name="description" content="Ball Sim is a ball game in development by Unitdice. The basic mode's waves are playable in your browser; challenge and boss modes are coming next.">
@@ -17,6 +18,10 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
     <style>
+      body { background: #05060F; }
+      #unity-footer #unity-build-title { color: #EEF0FA; font-family: system-ui, sans-serif; } /* two ids: TemplateData/style.css loads later */
+      #unity-logo-title-footer { filter: invert(1); } /* the logo image is black */
+      #unity-warning { color: #05060F; }
       .ud-home { position: fixed; top: 12px; left: 12px; z-index: 10; padding: 6px 12px; border-radius: 999px; background: rgba(5,6,15,.75); color: #fff; font: 500 14px/1.4 system-ui, sans-serif; text-decoration: none; }
       .ud-home:hover, .ud-home:focus-visible { background: rgba(5,6,15,.95); }
     </style>
@@ -91,9 +96,17 @@
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
       } else {
-        // Desktop: a window that can be maximized to fullscreen
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
+        // Desktop: a 960x600 window that can be maximized to fullscreen, scaled down when the browser is smaller (footer: 38px)
+        const fit = () => {
+          if (document.fullscreenElement) return;
+          const scale = Math.min(1, innerWidth / 960, (innerHeight - 38) / 600);
+          fullscreenContainer.style.width = Math.floor(960 * scale) + "px";
+          fullscreenContainer.style.height = Math.floor(600 * scale) + "px";
+        };
+        fit();
+        window.addEventListener("resize", fit);
+        // Unity restores the size it saw when fullscreen began, so fit again after that
+        document.addEventListener("fullscreenchange", () => setTimeout(fit));
       }
 
       var script = document.createElement("script");

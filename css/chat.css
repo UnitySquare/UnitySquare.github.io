@@ -1,4 +1,5 @@
-/* Floating n8n chat, themed to match the site (dark glass + red accent). Load after the n8n style.css. */
+/* Floating n8n chat, themed to match the site (dark glass + red accent). Every rule here is stronger than
+   the matching one in the n8n style.css, so it does not matter which of the two files arrives first. */
 html:root {
   --chat--font-family: var(--body);
   --chat--spacing: 1rem;
@@ -41,7 +42,7 @@ html:root {
   --chat--message--bot--background: var(--glass2);
   --chat--message--bot--color: var(--ink);
   --chat--message--bot--border: 1px solid var(--edge);
-  --chat--message--user--background: var(--accent);
+  --chat--message--user--background: var(--accent-fill);
   --chat--message--user--color: #fff;
   --chat--message--user--border: none;
   --chat--message--pre--background: rgba(0,0,0,.35);
@@ -60,9 +61,9 @@ html:root {
   --chat--input--send--button--color-hover: var(--accent-hi);
 
   --chat--toggle--size: 56px;
-  --chat--toggle--background: var(--accent);
-  --chat--toggle--hover--background: var(--accent-hi);
-  --chat--toggle--active--background: var(--accent-hi);
+  --chat--toggle--background: var(--accent-fill);
+  --chat--toggle--hover--background: var(--accent-fill-hi);
+  --chat--toggle--active--background: var(--accent-fill-hi);
   --chat--toggle--color: #fff;
 }
 
@@ -94,6 +95,8 @@ html:root {
 }
 #n8n-chat .chat-window-toggle:hover { transform: translateY(-2px); box-shadow: 0 14px 36px -8px rgba(240,56,75,.85); }
 #n8n-chat .chat-window-toggle:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+/* The library keeps its hover look on a focused button, which would stay on after a click */
+#n8n-chat .chat-window-toggle:focus:not(:hover):not(:active) { transform: none; background: var(--chat--toggle--background); }
 /* Input bar: text and send button centered vertically; left edge lines up with the message bubbles */
 #n8n-chat .chat-inputs { background: var(--bg2); align-items: center; padding: 0.5rem 0.4rem 0.5rem 0; }
 #n8n-chat .chat-inputs-controls { align-self: center; height: auto; }
@@ -118,3 +121,5 @@ html:root {
 .ud-chat-keyboard #n8n-chat .chat-window { margin-bottom: 0; }
 /* The window height leaves 120px for the button and margins; with the button hidden, use that space too. */
 html.ud-chat-keyboard:root { --chat--window--height: min(560px, calc(100dvh - 32px)); }
+/* A link that opens the chat, while js/main.js is still loading it */
+[data-open-chat][aria-busy] { cursor: progress; opacity: .6; }

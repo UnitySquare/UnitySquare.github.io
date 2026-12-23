@@ -14,7 +14,9 @@ export function initInstall() {
 
   const ua = navigator.userAgent;
   const ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  const iosSafari = ios && !/crios|fxios|edgios/i.test(ua);
+  // Safari itself ends with "Version/17.5 Mobile/15E148 Safari/604.1" (no Mobile/ on iPad). Browsers inside apps (KakaoTalk,
+  // Naver, Instagram, Facebook, LINE, Daum) and Chrome, Edge or Firefox leave Version/ out or put their own name in there.
+  const iosSafari = ios && /version\/[\d.]+ (mobile\/\w+ )?safari\/[\d.]+$/i.test(ua);
   let deferred = null;
 
   const show = on => spots.forEach(el => { el.hidden = !on; });

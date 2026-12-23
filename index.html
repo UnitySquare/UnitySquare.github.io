@@ -204,30 +204,62 @@
 <script>
 // Language auto-switch: visitors in Korea (Seoul time zone) or with a Korean browser get /ko/, everyone else gets /.
 // A language picked by hand (saved by js/i18n.js) always wins. Crawlers are never redirected, so both pages stay indexed.
+// yeti/ and daum/ are the Naver and Daum crawlers; people inside those apps send NAVER(inapp and DaumApps/ instead.
 (function () { try {
   var here = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var want = localStorage.getItem('lang');
   if (want !== 'ko' && want !== 'en') {
-    if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
+    if (/bot|crawl|spider|slurp|preview|lighthouse|yeti\/|inspectiontool|googleother|daum\/|daumoa/i.test(navigator.userAgent)) return;
     var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
     var langs = navigator.languages || [navigator.language || ''];
     want = (tz === 'Asia/Seoul' || langs.some(function (l) { return /^ko/i.test(l); })) ? 'ko' : 'en';
   }
   if (want !== here) location.replace((want === 'ko' ? '/ko/' : '/') + location.search + location.hash);
 } catch (e) {} })();
+// Sections below the first screen fade in on scroll: css/motion.css hides them only while <html> has the js class.
+// If js/main.js has not started within 4 seconds (a file failed or is stuck), show everything.
+(function (d) {
+  d.classList.add('js');
+  setTimeout(function () { if (!d.hasAttribute('data-ready')) d.classList.remove('js'); }, 4000);
+})(document.documentElement);
+// Reduced motion: hold the card figures at a moment that shows every part. CSS cannot stop SVG animation.
+// Done here, not in js/effects.js, so it also works when the scripts fail to load.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.addEventListener('readystatechange', function () {
+  document.querySelectorAll('.fig svg').forEach(function (s) { s.setCurrentTime(0.5); s.pauseAnimations(); });
+});
 </script>
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&family=Noto+Sans+KR:wght@400..800&family=JetBrains+Mono:wght@500..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/layout.css">
 <link rel="stylesheet" href="/css/hero-styles.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/responsive.css">
 <link rel="stylesheet" href="/css/motion.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.46.5/dist/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.46.5/dist/style.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/css/chat.css">
+<!-- js/main.js and every module it imports, so they load side by side. Keep this list in step with js/main.js. -->
+<link rel="modulepreload" href="/js/main.js">
+<link rel="modulepreload" href="/js/env.js">
+<link rel="modulepreload" href="/js/i18n.js">
+<link rel="modulepreload" href="/js/effects.js">
+<link rel="modulepreload" href="/js/hero-canvas.js">
+<link rel="modulepreload" href="/js/headline.js">
+<link rel="modulepreload" href="/js/dice.js">
+<link rel="modulepreload" href="/js/video-preview.js">
+<link rel="modulepreload" href="/js/lightbox.js">
+<link rel="modulepreload" href="/js/nav.js">
+<link rel="modulepreload" href="/js/mail.js">
+<link rel="modulepreload" href="/js/install.js">
+<link rel="modulepreload" href="/js/scenes/util.js">
+<link rel="modulepreload" href="/js/scenes/neural.js">
+<link rel="modulepreload" href="/js/scenes/terminal.js">
+<link rel="modulepreload" href="/js/scenes/horizon.js">
+<link rel="modulepreload" href="/js/scenes/waves.js">
+<link rel="modulepreload" href="/js/scenes/flow.js">
+<link rel="modulepreload" href="/js/scenes/orbit.js">
 </head>
 <body id="top">
 <div class="noise" aria-hidden="true"></div>
@@ -239,8 +271,8 @@
     <div class="nav">
       <nav aria-label="Sections">
         <ul class="links">
-          <li><a href="#business" data-i18n="navBusiness">What I do</a></li>
           <li><a href="#products" data-i18n="navProducts">Projects</a></li>
+          <li><a href="#business" data-i18n="navBusiness">What I do</a></li>
           <li><a href="#games" data-i18n="navGames">Showreel</a></li>
           <li><a href="#contact" data-i18n="navContact">Contact</a></li>
         </ul>
@@ -255,9 +287,9 @@
 </header>
 
 <div class="cursor-card" id="cursorCard" aria-hidden="true">
-  <video data-src="/videos/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
-  <video data-src="/videos/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
-  <video data-src="/videos/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
+  <video class="tall" data-src="/videos/previews/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
+  <video data-src="/videos/previews/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
+  <video data-src="/videos/previews/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
@@ -276,19 +308,19 @@
     <div class="scan" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1 class="rv" style="--i:0">
+        <h1 class="rise" style="--i:0">
           <span class="line" data-i18n="h1pre">I make</span>
           <span class="rot" id="rot" aria-live="off"><span class="in">services</span></span>
           <span class="line" data-i18n="h1suf">worth keeping.</span>
         </h1>
-        <p class="lede rv" style="--i:1" data-i18n="lede">I start from what bugs me and polish until I'd proudly show it to friends and family. Planning, code, design and operations, pushed all the way with AI.</p>
-        <div class="ctas rv" style="--i:2">
+        <p class="lede rise" style="--i:1" data-i18n="lede">I start from what bugs me and polish until I'd proudly show it to friends and family. Planning, code, design and operations, pushed all the way with AI.</p>
+        <div class="ctas rise" style="--i:2">
           <a class="btn primary" href="#products"><span data-i18n="ctaProducts">See my work</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
           <a class="btn ghost" href="#contact" data-i18n="ctaContact">Get in touch</a>
         </div>
       </div>
-      <div class="roller rv" style="--i:2">
-        <div class="die-wrap"><button class="die" id="bigDie" data-face="1" type="button" aria-label="Roll the die to change the style"></button></div>
+      <div class="roller rise" style="--i:2">
+        <div class="die-wrap"><button class="die" id="bigDie" data-face="1" type="button" aria-label="Roll the die to change the style"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></button></div>
         <p class="result" id="result" aria-live="polite">Roll the die</p>
       </div>
     </div>
@@ -299,6 +331,53 @@
       <span>Retrieval-augmented generation</span><span>LangGraph</span><span>AI assistants</span><span>Procedural generation</span><span>Game development</span><span>AI-powered game development</span><span>AI storytelling</span><span>AI agents</span><span>MCP</span><span>Service planning</span><span>PoC</span><span>MVP development</span><span>Route optimization</span><span>Browser games</span><span>UI/UX design</span><span>Brand identity</span><span>Editorial design</span><span>Product detail pages</span><span>Signage</span>
     </div>
   </div>
+
+  <section class="block" id="products">
+    <div class="wrap">
+      <div class="head rv">
+        <h2 data-i18n="prodTitle">Projects</h2>
+        <p data-i18n="prodNote">Live demos you can try in your browser.</p>
+      </div>
+      <div class="products">
+        <article class="card product rv tilt" style="--i:0">
+          <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
+          <h3 data-i18n="p1">Galaxy S25 Assistant</h3>
+          <p data-i18n="p1d">An AI chatbot that answers questions from the Galaxy S25 user manual. Pick Fast mode for quick answers or Careful + Web mode to also check the web.</p>
+          <a class="go" href="https://chat.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:1">
+          <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
+          <h3 data-i18n="aq">AI inquiry replies</h3>
+          <p data-i18n="aqd">When someone asks a question in the website chatbot, AI drafts a reply. Once I approve it in Slack, the answer goes out by email.</p>
+          <a class="go" href="#contact" data-open-chat><span data-i18n="openChat">Open chatbot</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:1">
+          <div class="meta"><span class="chip" data-i18n="tagGame">Game</span><span class="live dev"><span class="dot"></span><span data-i18n="dev">In development</span></span></div>
+          <h3 data-i18n="p2">Ball Sim</h3>
+          <p data-i18n="p2d">A ball game in development. You can play the basic mode's waves in your browser now; challenge and boss modes are coming next.</p>
+          <a class="go" href="https://unitdice.com/game/"><span data-i18n="preview">Preview</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:2">
+          <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
+          <h3 data-i18n="p3">Gwangju delivery route comparison</h3>
+          <p data-i18n="p3d">Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Routes come out up to 92% shorter than visiting stops in no particular order.</p>
+          <a class="go" href="https://unitdice.com/delivery/"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:3">
+          <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
+          <h3 data-i18n="hd">IT helpdesk booking</h3>
+          <p data-i18n="hdd">Book IT helpdesk visits by office in one-hour slots. Google Sheets works as the database: bookings are saved to the sheet, open slots are read from it, and admins manage bookings right in the sheet.</p>
+          <a class="go" href="https://help.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+        <article class="card product rv tilt" style="--i:4">
+          <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="service">Live</span></span></div>
+          <h3 data-i18n="mk">Makcha</h3>
+          <p data-i18n="mkd">A web service for exploring Korea after the last train. It collects late-night places and scenes, from alleys and platforms to lit shop fronts, between the last train and the first.</p>
+          <a class="go" href="https://makcha.unitdice.com/en" target="_blank" rel="noopener"><span data-i18n="visit">Visit site</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <section class="block" id="business">
     <div class="wrap">
@@ -342,9 +421,9 @@
             <path class="flow" id="f3" d="M191 70H208" marker-end="url(#ar)"/>
             <path class="flow" id="f4" d="M100 118V93" marker-end="url(#ar)"/>
             <circle class="pkt" r="3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M52 70H80"/></circle>
-            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin=".6s" repeatCount="indefinite" path="M100 118V92"/></circle>
-            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin=".8s" repeatCount="indefinite" path="M122 70H150"/></circle>
-            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M191 70H210"/></circle>
+            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M100 118V92"/></circle>
+            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M122 70H150"/></circle>
+            <circle class="pkt" r="3"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M191 70H210"/></circle>
             <text class="lbl" x="32" y="38" data-i18n="fQ">Question</text>
             <text class="lbl" x="100" y="38" data-i18n="fR">Retrieve</text>
             <text class="lbl" x="170" y="38" data-i18n="fG">Generate</text>
@@ -453,55 +532,8 @@
             <path class="edge" d="M59 92C79.0 92 79.0 58 99 58"/><path class="edge" d="M59 92C79.0 92 79.0 126 99 126"/><path class="edge" d="M145 58C164.0 58 164.0 34 183 34"/><path class="edge" d="M145 58C164.0 58 164.0 80 183 80"/><path class="edge" d="M145 126C164.0 126 164.0 112 183 112"/><path class="edge" d="M145 126C164.0 126 164.0 150 183 150"/>
             <g class="branch hot" style="--d:0"><rect x="13.0" y="81.0" width="46" height="22" rx="4"/><rect class="ln" x="19.0" y="87" width="32" height="2.5" rx="1"/><rect class="ln" x="19.0" y="93.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:1"><rect x="99.0" y="47.0" width="46" height="22" rx="4"/><rect class="ln" x="105.0" y="53" width="32" height="2.5" rx="1"/><rect class="ln" x="105.0" y="59.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:2"><rect x="99.0" y="115.0" width="46" height="22" rx="4"/><rect class="ln" x="105.0" y="121" width="32" height="2.5" rx="1"/><rect class="ln" x="105.0" y="127.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:3"><rect x="183.0" y="23.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="29" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="35.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:4"><rect x="183.0" y="69.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="75" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="81.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:5"><rect x="183.0" y="101.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="107" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="113.5" width="24" height="2.5" rx="1"/></g><g class="branch" style="--d:6"><rect x="183.0" y="139.0" width="46" height="22" rx="4"/><rect class="ln" x="189.0" y="145" width="32" height="2.5" rx="1"/><rect class="ln" x="189.0" y="151.5" width="24" height="2.5" rx="1"/></g>
             <circle class="reader" r="3.5"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M59 92C79.0 92 79.0 58 99 58 L145 58C164.0 58 164.0 80 183 80"/></circle>
-            <circle class="reader" r="3.5"><animateMotion dur="5s" begin="2.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M59 92C79.0 92 79.0 126 99 126 L145 126C164.0 126 164.0 112 183 112"/></circle>
+            <circle class="reader" r="3.5"><animateMotion dur="5s" begin="-2.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear" path="M59 92C79.0 92 79.0 126 99 126 L145 126C164.0 126 164.0 112 183 112"/></circle>
           </svg></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="products">
-    <div class="wrap">
-      <div class="head rv">
-        <h2 data-i18n="prodTitle">Projects</h2>
-        <p data-i18n="prodNote">Live demos you can try in your browser.</p>
-      </div>
-      <div class="products">
-        <article class="card product rv tilt" style="--i:0">
-          <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
-          <h3 data-i18n="p1">Galaxy S25 Assistant</h3>
-          <p data-i18n="p1d">An AI chatbot that answers questions from the Galaxy S25 user manual. Pick Fast mode for quick answers or Careful + Web mode to also check the web.</p>
-          <a class="go" href="https://chat.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:1">
-          <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
-          <h3 data-i18n="aq">AI inquiry replies</h3>
-          <p data-i18n="aqd">When someone asks a question in the website chatbot, AI drafts a reply. Once I approve it in Slack, the answer goes out by email.</p>
-          <a class="go" href="#contact" data-open-chat><span data-i18n="openChat">Open chatbot</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:1">
-          <div class="meta"><span class="chip" data-i18n="tagGame">Game</span><span class="live dev"><span class="dot"></span><span data-i18n="dev">In development</span></span></div>
-          <h3 data-i18n="p2">Ball Sim</h3>
-          <p data-i18n="p2d">A ball game in development. You can play the basic mode's waves in your browser now; challenge and boss modes are coming next.</p>
-          <a class="go" href="https://unitdice.com/game/"><span data-i18n="preview">Preview</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:2">
-          <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
-          <h3 data-i18n="p3">Gwangju delivery route comparison</h3>
-          <p data-i18n="p3d">Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Routes come out up to 92% shorter than visiting stops in no particular order.</p>
-          <a class="go" href="https://unitdice.com/delivery/"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:3">
-          <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
-          <h3 data-i18n="hd">IT helpdesk booking</h3>
-          <p data-i18n="hdd">Book IT helpdesk visits by office in one-hour slots. Google Sheets works as the database: bookings are saved to the sheet, open slots are read from it, and admins manage bookings right in the sheet.</p>
-          <a class="go" href="https://help.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
-        </article>
-        <article class="card product rv tilt" style="--i:4">
-          <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="service">Live</span></span></div>
-          <h3 data-i18n="mk">Makcha</h3>
-          <p data-i18n="mkd">A web service for exploring Korea after the last train. It collects late-night places and scenes, from alleys and platforms to lit shop fronts, between the last train and the first.</p>
-          <a class="go" href="https://makcha.unitdice.com/en" target="_blank" rel="noopener"><span data-i18n="visit">Visit site</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
         </article>
       </div>
     </div>
@@ -516,25 +548,25 @@
       <div class="reel">
         <ul class="reel-list">
           <li class="rv" style="--i:0">
-            <a href="https://drive.google.com/file/d/1MJIk4n1jhYIPDwm3eHZN9Ue2HL6F9wXa/view" target="_blank" rel="noopener" data-video="0">
+            <a href="https://drive.google.com/file/d/1MJIk4n1jhYIPDwm3eHZN9Ue2HL6F9wXa/view" target="_blank" rel="noopener" data-video="0" data-full="/videos/survivors.mp4">
               <span><span class="t" data-i18n="p4">Survivors-like action game <span class="t-tag">Prototype</span></span><span class="d" data-i18n="p4d">Players fight off endless waves of enemies and grow stronger with every run.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid tall" data-src="/videos/previews/survivors.mp4" poster="/images/survivors-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
           <li class="rv" style="--i:1">
-            <a href="https://drive.google.com/file/d/1Z2uxGO4XgXYLdwN-K-b8ZwhyXW03UYQ8/view" target="_blank" rel="noopener" data-video="1">
+            <a href="https://drive.google.com/file/d/1Z2uxGO4XgXYLdwN-K-b8ZwhyXW03UYQ8/view" target="_blank" rel="noopener" data-video="1" data-full="/videos/dungeon.mp4">
               <span><span class="t" data-i18n="p5">Procedural dungeon generation <span class="t-tag">Tech demo</span></span><span class="d" data-i18n="p5d">A system that generates a new dungeon layout every time the game is played.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid" data-src="/videos/previews/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
           <li class="rv" style="--i:2">
-            <a href="https://drive.google.com/file/d/16sjN_uSKK62ghG84Zq3OuG3CEU2WbnSN/view" target="_blank" rel="noopener" data-video="2">
+            <a href="https://drive.google.com/file/d/16sjN_uSKK62ghG84Zq3OuG3CEU2WbnSN/view" target="_blank" rel="noopener" data-video="2" data-full="/videos/n8n-demo.mp4">
               <span><span class="t" data-i18n="p6">AI inquiry reply automation <span class="t-tag">Walkthrough</span></span><span class="d" data-i18n="p6d">Shows a chatbot inquiry going from an AI draft through Slack approval to an email reply.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid" data-src="/videos/previews/n8n-demo.mp4" poster="/images/n8n-demo-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
         </ul>
       </div>
@@ -583,6 +615,5 @@
 </footer>
 
 <script type="module" src="/js/main.js"></script>
-<script type="module" src="/js/chat.js"></script>
 </body>
 </html>

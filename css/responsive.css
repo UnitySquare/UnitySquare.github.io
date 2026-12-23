@@ -1,16 +1,22 @@
 /* Tablet and phone layouts */
+/* Tablet: menu, languages and the install button still share one line, so the button keeps only its icon */
 @media (max-width: 900px) {
+  .top { gap: 0.75rem; }
+  .nav { gap: 0.75rem; }
+  .links { gap: 0; }
+  .links a { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .install { margin-left: -0.25rem; padding: 0.4rem 0.55rem; }
+  .install span { display: none; }
+}
+@media (max-width: 760px) {
   .products { grid-template-columns: 1fr; }
   .area { grid-template-columns: 1fr; }
   .area .fig { order: -1; }
   .product { min-height: 0; }
-}
-@media (max-width: 760px) {
   .top { flex-wrap: wrap; row-gap: 0.6rem; padding-top: 0.75rem; padding-bottom: 0.6rem; }
   .nav, .nav nav { display: contents; }
   .lang { order: 2; margin-left: auto; }
-  .install { order: 2; margin-left: -0.4rem; padding: 0.4rem 0.55rem; }
-  .install span { display: none; }
+  .install { order: 2; margin-left: -0.4rem; }
   .links { order: 3; width: 100%; overflow-x: auto; justify-content: space-between; }
   .links a { padding: 0.4rem 0.35rem; font-size: 0.86rem; }
   header.bar { background: rgba(5,6,15,0.7); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
