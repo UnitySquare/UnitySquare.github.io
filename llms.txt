@@ -25,5 +25,5 @@ Korean / 한국어: Unitdice(유닛다이스)는 광주에서 활동하는 개�
 - [한국어](https://unitdice.com/ko/)
 
 ## Contact
-- Email: contact@unitdice.com (collaborations, development or design work including PoC and MVP builds, feedback)
+- Email: contact@unitdice.com (collaborations, development or design work including websites, PoC and MVP builds, feedback)
 - Location: Gwangju, Republic of Korea
