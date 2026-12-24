@@ -17,7 +17,7 @@ export function initLightbox() {
     resume = [...document.querySelectorAll('.inline-vid')].filter(v => !v.paused); resume.forEach(v => v.pause());
     box.hidden = false; requestAnimationFrame(() => box.classList.toggle('open', shown));
     document.documentElement.style.overflow = 'hidden';
-    shape(clip.classList.contains('tall') ? '420 / 718' : '16 / 9'); // a good guess until the video tells its real size
+    shape(clip.dataset.ratio || (clip.classList.contains('tall') ? '420 / 718' : '16 / 9')); // a good guess until the video tells its real size
     vid.poster = clip.poster; vid.src = reel.dataset.full; vid.currentTime = 0;
     vid.play().catch(() => {});
     closeBtn.focus();

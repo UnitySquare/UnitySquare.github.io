@@ -109,6 +109,10 @@
         document.addEventListener("fullscreenchange", () => setTimeout(fit));
       }
 
+      // With any browser language but Korean this build never gets past its loading screen: it then switches to its Korean
+      // text in a way WebGL does not support. The game is only in Korean for now, so tell Unity the browser is Korean.
+      if (!/^ko/i.test(navigator.language)) Object.defineProperty(navigator, "language", { value: "ko-KR", configurable: true });
+
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
@@ -123,6 +127,8 @@
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
+          // On a phone the link would cover the game's own back arrow; the phone's back button still leaves the page
+          if (canvas.className === "unity-mobile") document.querySelector(".ud-home").hidden = true;
           document.querySelector("#unity-fullscreen-button").onclick = () => {
             unityInstance.SetFullscreen(1);
           };

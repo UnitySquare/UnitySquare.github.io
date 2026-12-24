@@ -15,19 +15,19 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Unitdice">
-<meta property="og:title" content="Unitdice — Developer &amp; designer in Gwangju, Korea">
-<meta property="og:description" content="Unitdice is the personal label of a developer and designer in Gwangju, Korea, planning services, building AI agents and games, and designing everything from interfaces and brands to print, product detail pages and signage.">
+<meta property="og:title" content="유닛다이스 Unitdice — 광주의 개발자·디자이너">
+<meta property="og:description" content="유닛다이스(Unitdice)는 광주에서 서비스를 기획하고 AI 에이전트와 게임을 개발하며, 화면부터 브랜드, 편집물, 상세페이지, 사인물까지 디자인하는 개인 작업 브랜드입니다.">
 <meta property="og:url" content="https://unitdice.com/">
-<meta property="og:image" content="https://unitdice.com/og-image.png?v=4">
+<meta property="og:image" content="https://unitdice.com/og-image-ko.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Unitdice — Developer &amp; designer in Gwangju, Korea">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:image:alt" content="유닛다이스 Unitdice — 광주의 개발자·디자이너">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Unitdice — Developer &amp; designer in Gwangju, Korea">
-<meta name="twitter:description" content="Unitdice is the personal label of a developer and designer in Gwangju, Korea, planning services, building AI agents and games, and designing everything from interfaces and brands to print, product detail pages and signage.">
-<meta name="twitter:image" content="https://unitdice.com/og-image.png?v=4">
+<meta name="twitter:title" content="유닛다이스 Unitdice — 광주의 개발자·디자이너">
+<meta name="twitter:description" content="유닛다이스(Unitdice)는 광주에서 서비스를 기획하고 AI 에이전트와 게임을 개발하며, 화면부터 브랜드, 편집물, 상세페이지, 사인물까지 디자인하는 개인 작업 브랜드입니다.">
+<meta name="twitter:image" content="https://unitdice.com/og-image-ko.png?v=4">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Unitdice">
@@ -95,7 +95,7 @@
   {
    "@type": "SoftwareApplication",
    "name": "Galaxy S25 Assistant",
-   "description": "An AI chatbot that answers questions from the Galaxy S25 user manual. Pick Fast mode for quick answers or Careful + Web mode to also check the web.",
+   "description": "An AI chatbot that answers questions from the Galaxy S25 user manual. Pick \"빠름\" (Fast) for quick answers or \"신중+웹\" (Careful + Web) to also check the web.",
    "url": "https://chat.unitdice.com/",
    "applicationCategory": "BusinessApplication",
    "operatingSystem": "Web",
@@ -128,7 +128,7 @@
   {
    "@type": "SoftwareApplication",
    "name": "Gwangju delivery route comparison",
-   "description": "Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Routes come out up to 92% shorter than visiting stops in no particular order.",
+   "description": "Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Compared with visiting stops in no particular order, routes come out about 60% shorter with 30 stops and about 92% shorter with 1,000.",
    "url": "https://unitdice.com/delivery/",
    "applicationCategory": "BusinessApplication",
    "operatingSystem": "Web",
@@ -173,6 +173,38 @@
     },
     {
      "@type": "Question",
+     "name": "What can I hire you for?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Websites and web services, PoC and MVP builds, AI agents such as document Q&A and workflow automation, UI/UX, logos and branding, print, product detail pages and signage. If you're not sure where your idea fits, just describe what you want to do."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How are price and timeline decided?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "They depend on the scope, so I let you know by email after reading your inquiry. It helps to include what you want to make, any examples you like and when you need it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What happens after I send an inquiry?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "AI drafts a reply, and I check it before emailing you. We then settle the scope, price and schedule by email. If you write through the chatbot, please include the email address where you want the reply."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Who does the work?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "One developer and designer in Gwangju. I do the planning, development, design and operations myself, working with AI."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "What does Unitdice make?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -192,7 +224,7 @@
      "name": "How can I contact Unitdice?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Email contact@unitdice.com for collaborations, development or design work, or feedback."
+      "text": "Email contact@unitdice.com for collaborations, development or design work, or feedback, or leave a message in the chatbot at the bottom right of the page."
      }
     }
    ]
@@ -340,36 +372,42 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.addEventLis
       </div>
       <div class="products">
         <article class="card product rv tilt" style="--i:0">
+          <img class="thumb" src="/images/cards/galaxy.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Galaxy S25 Assistant start screen with four sample questions and a question box (in Korean)">
           <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
           <h3 data-i18n="p1">Galaxy S25 Assistant</h3>
-          <p data-i18n="p1d">An AI chatbot that answers questions from the Galaxy S25 user manual. Pick Fast mode for quick answers or Careful + Web mode to also check the web.</p>
-          <a class="go" href="https://chat.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+          <p data-i18n="p1d">An AI chatbot that answers questions from the Galaxy S25 user manual. Pick "빠름" (Fast) for quick answers or "신중+웹" (Careful + Web) to also check the web.</p>
+          <a class="go" href="https://chat.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo (in Korean)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
         </article>
         <article class="card product rv tilt" style="--i:1">
-          <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
+          <img class="thumb" src="/images/cards/inquiry.webp" width="1120" height="700" loading="lazy" decoding="async" alt="A new inquiry in Slack with the AI draft reply and an approve button (in Korean)">
+          <div class="meta"><span class="chip" data-i18n="tagAI">AI agent</span><span class="live"><span class="pulse"></span><span data-i18n="service">Live</span></span></div>
           <h3 data-i18n="aq">AI inquiry replies</h3>
           <p data-i18n="aqd">When someone asks a question in the website chatbot, AI drafts a reply. Once I approve it in Slack, the answer goes out by email.</p>
           <a class="go" href="#contact" data-open-chat><span data-i18n="openChat">Open chatbot</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></a>
         </article>
         <article class="card product rv tilt" style="--i:1">
+          <img class="thumb" src="/images/cards/ballsim.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Ball Sim gameplay: balls bounce on the board at the left while enemies close in from the right">
           <div class="meta"><span class="chip" data-i18n="tagGame">Game</span><span class="live dev"><span class="dot"></span><span data-i18n="dev">In development</span></span></div>
           <h3 data-i18n="p2">Ball Sim</h3>
           <p data-i18n="p2d">A ball game in development. You can play the basic mode's waves in your browser now; challenge and boss modes are coming next.</p>
-          <a class="go" href="https://unitdice.com/game/"><span data-i18n="preview">Preview</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+          <a class="go" href="https://unitdice.com/game/"><span data-i18n="play">Play now (in Korean)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
         </article>
         <article class="card product rv tilt" style="--i:2">
+          <img class="thumb" src="/images/cards/delivery.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Delivery routes from both methods laid over a road map of Gwangju">
           <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
           <h3 data-i18n="p3">Gwangju delivery route comparison</h3>
-          <p data-i18n="p3d">Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Routes come out up to 92% shorter than visiting stops in no particular order.</p>
-          <a class="go" href="https://unitdice.com/delivery/"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+          <p data-i18n="p3d">Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Compared with visiting stops in no particular order, routes come out about 60% shorter with 30 stops and about 92% shorter with 1,000.</p>
+          <a class="go" href="https://unitdice.com/delivery/"><span data-i18n="demo">View demo (in Korean)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
         </article>
         <article class="card product rv tilt" style="--i:3">
+          <img class="thumb" src="/images/cards/helpdesk.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Helpdesk booking calendar showing the open slots for each day (in Korean)">
           <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="live">Live demo</span></span></div>
           <h3 data-i18n="hd">IT helpdesk booking</h3>
           <p data-i18n="hdd">Book IT helpdesk visits by office in one-hour slots. Google Sheets works as the database: bookings are saved to the sheet, open slots are read from it, and admins manage bookings right in the sheet.</p>
-          <a class="go" href="https://help.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
+          <a class="go" href="https://help.unitdice.com/" target="_blank" rel="noopener"><span data-i18n="demo">View demo (in Korean)</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg></a>
         </article>
         <article class="card product rv tilt" style="--i:4">
+          <img class="thumb" src="/images/cards/makcha-en.webp" width="1120" height="700" loading="lazy" decoding="async" alt="A quiet alley in Samgak-dong at night, as shown on Makcha">
           <div class="meta"><span class="chip" data-i18n="tagBuilt">Built with AI</span><span class="live"><span class="pulse"></span><span data-i18n="service">Live</span></span></div>
           <h3 data-i18n="mk">Makcha</h3>
           <p data-i18n="mkd">A web service for exploring Korea after the last train. It collects late-night places and scenes, from alleys and platforms to lit shop fronts, between the last train and the first.</p>
@@ -442,6 +480,7 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.addEventLis
             <h3 data-i18n="a5">UI/UX design</h3>
             <p class="lead" data-i18n="a5d">I map out the flow first so people never get lost, then take it through wireframes and prototypes to screens that actually work.</p>
             <ul class="offer"><li data-i18n="o51">User flows</li><li data-i18n="o52">Wireframes &amp; prototypes</li><li data-i18n="o53">Design systems</li></ul>
+            <p class="related"><span data-i18n="relLabel">Related work</span><a href="https://makcha.unitdice.com/en" target="_blank" rel="noopener" data-i18n="mk">Makcha</a><a href="https://help.unitdice.com/" target="_blank" rel="noopener" data-i18n="hd">IT helpdesk booking</a></p>
           </div>
           <div class="fig" aria-hidden="true"><svg viewBox="0 0 260 170">
             <defs><pattern id="g4" width="13" height="13" patternUnits="userSpaceOnUse"><path class="grid" d="M13 0H0V13" fill="none"/></pattern></defs>
@@ -559,7 +598,7 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.addEventLis
               <span><span class="t" data-i18n="p5">Procedural dungeon generation <span class="t-tag">Tech demo</span></span><span class="d" data-i18n="p5d">A system that generates a new dungeon layout every time the game is played.</span></span>
               <span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </a>
-            <video class="inline-vid" data-src="/videos/previews/dungeon.mp4" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
+            <video class="inline-vid" data-src="/videos/previews/dungeon.mp4" data-ratio="1336 / 716" poster="/images/dungeon-poster.jpg" muted loop playsinline preload="none"></video>
           </li>
           <li class="rv" style="--i:2">
             <a href="https://drive.google.com/file/d/16sjN_uSKK62ghG84Zq3OuG3CEU2WbnSN/view" target="_blank" rel="noopener" data-video="2" data-full="/videos/n8n-demo.mp4">
@@ -580,9 +619,13 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.addEventLis
       </div>
       <div class="faq-list">
         <details class="rv" style="--i:0"><summary data-i18n="fq1">What is Unitdice?</summary><p data-i18n="fa1">Unitdice is the personal label of a developer and designer in Gwangju, South Korea. I plan services, build AI agents, games and AI games where AI writes the story and the choices, and design everything from interfaces and brands to print, product detail pages and signage.</p></details>
-        <details class="rv" style="--i:1"><summary data-i18n="fq2">What does Unitdice make?</summary><p data-i18n="fa2">Galaxy S25 Assistant, an AI chatbot that answers from the Galaxy S25 user manual (chat.unitdice.com); AI inquiry replies, where AI drafts answers to website chatbot inquiries and I approve them in Slack before they go out by email; Ball Sim, a ball game in development; and services built with AI: a Gwangju delivery route comparison tool, an IT helpdesk booking system (help.unitdice.com), and Makcha, a web service about Korea after the last train (makcha.unitdice.com). On the design side: UI/UX, branding, print, product detail pages and signage.</p></details>
-        <details class="rv" style="--i:2"><summary data-i18n="fq3">Where is Unitdice based?</summary><p data-i18n="fa3">Gwangju, Republic of Korea.</p></details>
-        <details class="rv" style="--i:3"><summary data-i18n="fq4">How can I contact Unitdice?</summary><p data-i18n="fa4">Email contact@unitdice.com for collaborations, development or design work, or feedback.</p></details>
+        <details class="rv" style="--i:1"><summary data-i18n="fq2">What can I hire you for?</summary><p data-i18n="fa2">Websites and web services, PoC and MVP builds, AI agents such as document Q&amp;A and workflow automation, UI/UX, logos and branding, print, product detail pages and signage. If you're not sure where your idea fits, just describe what you want to do.</p></details>
+        <details class="rv" style="--i:2"><summary data-i18n="fq3">How are price and timeline decided?</summary><p data-i18n="fa3">They depend on the scope, so I let you know by email after reading your inquiry. It helps to include what you want to make, any examples you like and when you need it.</p></details>
+        <details class="rv" style="--i:3"><summary data-i18n="fq4">What happens after I send an inquiry?</summary><p data-i18n="fa4">AI drafts a reply, and I check it before emailing you. We then settle the scope, price and schedule by email. If you write through the chatbot, please include the email address where you want the reply.</p></details>
+        <details class="rv" style="--i:4"><summary data-i18n="fq5">Who does the work?</summary><p data-i18n="fa5">One developer and designer in Gwangju. I do the planning, development, design and operations myself, working with AI.</p></details>
+        <details class="rv" style="--i:5"><summary data-i18n="fq6">What does Unitdice make?</summary><p data-i18n="fa6">Galaxy S25 Assistant, an AI chatbot that answers from the Galaxy S25 user manual (chat.unitdice.com); AI inquiry replies, where AI drafts answers to website chatbot inquiries and I approve them in Slack before they go out by email; Ball Sim, a ball game in development; and services built with AI: a Gwangju delivery route comparison tool, an IT helpdesk booking system (help.unitdice.com), and Makcha, a web service about Korea after the last train (makcha.unitdice.com). On the design side: UI/UX, branding, print, product detail pages and signage.</p></details>
+        <details class="rv" style="--i:6"><summary data-i18n="fq7">Where is Unitdice based?</summary><p data-i18n="fa7">Gwangju, Republic of Korea.</p></details>
+        <details class="rv" style="--i:7"><summary data-i18n="fq8">How can I contact Unitdice?</summary><p data-i18n="fa8">Email contact@unitdice.com for collaborations, development or design work, or feedback, or leave a message in the chatbot at the bottom right of the page.</p></details>
       </div>
     </div>
   </section>

@@ -2,28 +2,28 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://unitdice.com/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://unitdice.com/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://unitdice.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://unitdice.com/"/>
   </url>
   <url>
     <loc>https://unitdice.com/ko/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://unitdice.com/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://unitdice.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://unitdice.com/"/>
   </url>
   <url>
     <loc>https://unitdice.com/delivery/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://unitdice.com/game/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://unitdice.com/privacy/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
 </urlset>

@@ -9,7 +9,7 @@ const TEXT = {
     welcome: [
       '안녕하세요! Unitdice입니다.',
       '작업 소개나 개발·디자인 의뢰를 도와드릴게요.',
-      'AI가 답변 초안을 쓰고 제가 확인한 뒤 이메일로 답장드려요. 보내 주신 내용은 문의 응대에만 쓰이며, 주민등록번호나 카드번호 같은 민감한 정보는 적지 말아 주세요. [개인정보처리방침](/privacy/)',
+      'AI가 답변 초안을 쓰고 제가 확인한 뒤 이메일로 답장드려요. 답장받을 이메일 주소도 함께 적어 주세요. 보내 주신 내용은 문의 응대에만 쓰이며, 주민등록번호나 카드번호 같은 민감한 정보는 적지 말아 주세요. [개인정보처리방침](/privacy/)',
     ],
     title: 'Unitdice 문의',
     subtitle: '궁금한 점을 남겨 주세요.',
@@ -25,7 +25,7 @@ const TEXT = {
     welcome: [
       'Hi! This is Unitdice.',
       'Ask me about my work, or about development and design projects.',
-      'AI drafts a reply and I check it before emailing you. I only use what you send to answer your inquiry, so please do not share sensitive details like ID or card numbers. [Privacy Policy](/privacy/#en)',
+      'AI drafts a reply and I check it before emailing you. Please include the email address where you want the reply. I only use what you send to answer your inquiry, so please do not share sensitive details like ID or card numbers. [Privacy Policy](/privacy/#en)',
     ],
     title: 'Chat with Unitdice',
     subtitle: 'Leave me a question.',
@@ -34,7 +34,7 @@ const TEXT = {
     closeButtonTooltip: 'Close',
     send: 'Send',
     limited: 'Too many requests. Please try again in a minute.',
-    error: `We can't answer right now. Please try again later or email ${MAIL}.`,
+    error: `I can't answer right now. Please try again later or email ${MAIL}.`,
     offline: `Connection problem. Please try again later or email ${MAIL}.`,
   },
 };
@@ -138,6 +138,7 @@ document.addEventListener('keydown', (e) => {
   const inChat = !at || at === document.body || root()?.contains(at);
   close();
   // Keep keyboard users at the chat instead of the page top, but leave them where they are if they had moved on.
+  document.documentElement.classList.remove('ud-chat-keyboard'); // a hidden button cannot take the focus
   if (inChat) root()?.querySelector('.chat-window-toggle')?.focus();
 });
 
@@ -167,25 +168,53 @@ document.addEventListener('click', (e) => {
 // (The viewport meta asks Chrome to shrink the page for the keyboard, as the installed app does, so the window
 // stays on the keyboard.) Where the page itself shrinks (Android), its height (innerHeight) is the measure;
 // where only the visible area shrinks (iPhone), the visual viewport is. Both resize events are listened to.
+// A very low page (260px or less: a phone on its side, a small split screen) counts too while the chat is open. With the
+// button there the window had no room left for the input; the X in the title bar still closes it.
 const vv = window.visualViewport;
-let tallPage = 0, tallVisible = 0, pageShrinks = false;
+const touch = matchMedia('(pointer: coarse)'); // a shorter window on a desktop is not a keyboard
+let tallPage = 0, tallVisible = 0, tallWidth = 0, pageShrinks = false, fullScreen = true, turned = null;
+// The screen's size the way it is held now (iPhones always report the upright size)
+function screenNow() {
+  const short = Math.min(screen.width, screen.height), long = Math.max(screen.width, screen.height);
+  const sideways = screen.orientation ? screen.orientation.type.startsWith('landscape') : Math.abs(window.orientation) === 90;
+  return sideways ? { width: long, height: short } : { width: short, height: long };
+}
+// Start measuring again after the phone was turned. The keyboard may already cover part of the turned screen, so while
+// typing take the tallest height from the screen's own size, less a little for the browser's bars (not in split screen).
+function startOver() {
+  tallPage = tallVisible = 0;
+  turned = screenNow();
+  if (!fullScreen || !isOpen() || !inputFocused()) return;
+  const tall = turned.height - (turned.height > turned.width ? 100 : 60);
+  if (pageShrinks) tallPage = tall; else tallVisible = tall;
+}
 function syncKeyboard() {
   if (!vv) return;
-  const page = innerHeight, visible = vv.height * vv.scale;
-  tallPage = Math.max(tallPage, page);
-  tallVisible = Math.max(tallVisible, visible);
-  const typing = isOpen() && inputFocused();
+  // A new width means the phone was turned: heights from before don't compare with the ones now.
+  const width = document.documentElement.clientWidth;
+  if (width !== tallWidth) {
+    // Did the page fill the screen until now? The allowances are for browser bars and the camera notch.
+    if (turned) fullScreen = turned.height - (pageShrinks ? tallPage : tallVisible) < 300 && turned.width - tallWidth < 130;
+    tallWidth = width;
+    startOver();
+  }
+  const page = innerHeight, visible = vv.height * vv.scale, open = isOpen();
+  // With the chat closed there is no keyboard to look for, so the heights to compare with are simply the ones now.
+  tallPage = open ? Math.max(tallPage, page) : page;
+  tallVisible = open ? Math.max(tallVisible, visible) : visible;
+  if (!open) pageShrinks = false;
+  const typing = touch.matches && open && inputFocused();
   if (typing && tallPage - page > 150) pageShrinks = true;
-  const keyboard = pageShrinks ? tallPage - page > 150 : tallVisible - visible > 150;
-  document.documentElement.classList.toggle('ud-chat-keyboard', typing && keyboard);
+  const keyboard = page - visible > 150 || (pageShrinks ? tallPage - page > 150 : tallVisible - visible > 150);
+  document.documentElement.classList.toggle('ud-chat-keyboard', open && page <= 260 || typing && keyboard);
 }
 if (vv) {
   vv.addEventListener('resize', syncKeyboard);
   addEventListener('resize', syncKeyboard);
   document.addEventListener('focusin', () => requestAnimationFrame(syncKeyboard));
   document.addEventListener('focusout', () => requestAnimationFrame(syncKeyboard));
-  // Turning the phone changes the tallest height, so measure again.
-  addEventListener('orientationchange', () => setTimeout(() => { tallPage = tallVisible = 0; syncKeyboard(); }, 400));
+  // Sizes reported while the phone is still turning can be off, so measure once more when it has settled.
+  addEventListener('orientationchange', () => setTimeout(() => { syncKeyboard(); startOver(); syncKeyboard(); }, 400));
   // Closing the chat (X, tapping outside) brings the button back.
   const watch = () => {
     const r = root();

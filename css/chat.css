@@ -121,5 +121,11 @@ html:root {
 .ud-chat-keyboard #n8n-chat .chat-window { margin-bottom: 0; }
 /* The window height leaves 120px for the button and margins; with the button hidden, use that space too. */
 html.ud-chat-keyboard:root { --chat--window--height: min(560px, calc(100dvh - 32px)); }
+/* A phone held sideways leaves very little room above the keyboard: let the messages shrink so the input always shows,
+   and drop the title bar when there is hardly any (tapping outside or putting the keyboard away still works). */
+#n8n-chat .chat-body { min-height: 0; }
+@media (max-height: 170px) {
+  .ud-chat-keyboard #n8n-chat .chat-header { display: none; }
+}
 /* A link that opens the chat, while js/main.js is still loading it */
 [data-open-chat][aria-busy] { cursor: progress; opacity: .6; }

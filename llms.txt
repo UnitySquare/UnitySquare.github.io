@@ -13,11 +13,11 @@ Korean / 한국어: Unitdice(유닛다이스)는 광주에서 활동하는 개�
 - AI-native games: Games where AI is part of the creative work: it writes the story and the choices, so every playthrough can unfold differently.
 
 ## Projects
-- [Galaxy S25 Assistant](https://chat.unitdice.com/): An AI chatbot that answers questions from the Galaxy S25 user manual. Pick Fast mode for quick answers or Careful + Web mode to also check the web.
+- [Galaxy S25 Assistant](https://chat.unitdice.com/): An AI chatbot that answers questions from the Galaxy S25 user manual. Pick "빠름" (Fast) for quick answers or "신중+웹" (Careful + Web) to also check the web. The demo is in Korean.
 - [AI inquiry replies](https://unitdice.com/): When someone asks a question in the website chatbot, AI drafts a reply. Once I approve it in Slack, the answer goes out by email.
-- [Ball Sim](https://unitdice.com/game/): A ball game in development. The basic mode's waves are playable in the browser; challenge and boss modes are coming next.
-- [Gwangju delivery route comparison](https://unitdice.com/delivery/): Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Routes come out up to 92% shorter than visiting stops in no particular order.
-- [IT helpdesk booking](https://help.unitdice.com/): Book IT helpdesk visits by office in one-hour slots. Google Sheets works as the database: bookings are saved to the sheet, open slots are read from it, and admins manage bookings right in the sheet.
+- [Ball Sim](https://unitdice.com/game/): A ball game in development. The basic mode's waves are playable in the browser; challenge and boss modes are coming next. The game is in Korean.
+- [Gwangju delivery route comparison](https://unitdice.com/delivery/): Compares an exact method and a cluster-based method on the same stops over Gwangju's real road network. Compared with visiting stops in no particular order, routes come out about 60% shorter with 30 stops and about 92% shorter with 1,000. The demo is in Korean.
+- [IT helpdesk booking](https://help.unitdice.com/): Book IT helpdesk visits by office in one-hour slots. Google Sheets works as the database: bookings are saved to the sheet, open slots are read from it, and admins manage bookings right in the sheet. The demo is in Korean.
 - [Makcha](https://makcha.unitdice.com/en): A web service for exploring Korea after the last train. It collects late-night places and scenes, from alleys and platforms to lit shop fronts, between the last train and the first.
 
 ## Pages
